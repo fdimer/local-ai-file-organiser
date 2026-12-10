@@ -4,9 +4,11 @@ Written 10 December 2026 for the Claude Code session that will build this projec
 
 ## Status
 
-- **No code exists yet.** This repository holds only this handover and the study guide.
-- The owner is reading `docs/study-guide.md` over the coming days and plans to start the build in the following weeks.
-- **Start by asking where the owner is up to in the study guide and which of the open decisions below they have settled.** Do not start coding before that conversation.
+- **The build started on 10 December 2026**, after the decisions below were settled with the owner.
+- **Built so far: stage 1 (scan) and the analyser interface.** The scanner lists the files under a root, keeps dependent folders whole, honours the user's exceptions, refuses system folders and drive roots, and leaves out links, hidden items and cloud-only files. The cheap analysers report extension, kind, name words, a year in the name, and the existing folder. Nothing moves files yet.
+- **Next: stage 2 (extract text)**, then embedding. Both need the owner's approval of the dependencies first (PdfEngine as a submodule, `Microsoft.ML.OnnxRuntime`, `Microsoft.ML.Tokenizers`).
+- The solution targets .NET 10 and has no package dependencies so far.
+- To check the scanner: `dotnet run --project src/FileOrganiser.Harness -- selftest testdata/<new name>`. It builds a synthetic folder and runs 20 checks against it. `testdata/` is not committed.
 
 ## The idea
 
@@ -109,3 +111,5 @@ A later product could keep the same model files and call them from another langu
 | --- | --- |
 | `HANDOVER.md` | This document |
 | `docs/study-guide.md` | The concepts behind the design, with a glossary and the open decisions |
+| `src/FileOrganiser.Core` | The library: `Scanning` (stage 1) and `Analysis` (the analyser interface and cheap analysers). No window, no packages. |
+| `src/FileOrganiser.Harness` | Console program: `scan`, `make-test-folder`, `selftest` |

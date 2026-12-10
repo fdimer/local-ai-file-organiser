@@ -1,0 +1,124 @@
+﻿using FileOrganiser.Core.Analysis;
+using FileOrganiser.Core.Scanning;
+using FileOrganiser.Harness;
+
+// Console harness for the core library. Every command here only reads the folder
+// it is given, except make-test-folder and selftest, which create a new synthetic
+// folder and never touch an existing one.
+
+if (args.Length == 0)
+    return Usage();
+
+try
+{
+    switch (args[0])
+    {
+        case "make-test-folder" when args.Length == 2:
+            TestFolder.Create(args[1]);
+            Console.WriteLine($"Created synthetic test folder: {Path.GetFullPath(args[1])}");
+            return 0;
+
+        case "scan" when args.Length >= 2:
+            return Scan(args[1], Options(args, "--except"), args.Contains("--files"));
+
+        case "selftest" when args.Length == 2:
+            return SelfTest.Run(args[1]);
+
+        default:
+            return Usage();
+    }
+}
+catch (IOException e)
+{
+    Console.Error.WriteLine(e.Message);
+    return 1;
+}
+
+static int Usage()
+{
+    Console.WriteLine("""
+        File organiser harness
+
+          make-test-folder <new folder>      Create a synthetic folder to develop against.
+          scan <folder> [--except <path>]... [--files]
+                                             Report what is in a folder. Reads only.
+          selftest <new folder>              Create a synthetic folder and check the scanner against it.
+        """);
+    return 2;
+}
+
+static List<string> Options(string[] args, string name)
+{
+    var values = new List<string>();
+    for (var i = 0; i < args.Length - 1; i++)
+        if (args[i] == name)
+            values.Add(args[i + 1]);
+    return values;
+}
+
+static int Scan(string folder, List<string> exceptions, bool listFiles)
+{
+    var result = Scanner.Scan(new ScanOptions(folder, exceptions));
+    if (!result.Scanned)
+    {
+        Console.WriteLine($"Not scanned: {result.Refusal}");
+        return 1;
+    }
+
+    Console.WriteLine($"Root: {result.Root}");
+    Console.WriteLine($"Files in scope: {result.Files.Count}   Existing folders: {result.Folders.Count}   " +
+                      $"Kept whole: {result.WholeFolders.Count}   Left out: {result.Skipped.Count}");
+
+    var signals = result.Files.ToDictionary(
+        f => f,
+        f => CheapAnalysers.All.SelectMany(a => a.Analyse(f)).ToList());
+
+    Table("By kind", signals.Values.Select(s => Property(s, "kind")));
+    Table("By extension", signals.Values.Select(s => Property(s, "extension")));
+    Table("By existing folder", signals.Values.Select(s => Property(s, "folder")));
+
+    if (result.WholeFolders.Count > 0)
+    {
+        Console.WriteLine("\nKept whole (moved as a unit or left alone)");
+        foreach (var whole in result.WholeFolders)
+            Console.WriteLine($"  {whole.RelativePath,-28} {whole.Reason}, {whole.FileCount} files");
+    }
+
+    if (result.Skipped.Count > 0)
+    {
+        Console.WriteLine("\nLeft out");
+        foreach (var item in result.Skipped)
+            Console.WriteLine($"  {item.RelativePath,-28} {item.Reason}");
+    }
+
+    if (listFiles)
+    {
+        Console.WriteLine("\nFiles and their signals");
+        foreach (var (file, list) in signals)
+        {
+            Console.WriteLine($"  {file.RelativePath}");
+            foreach (var signal in list)
+                Console.WriteLine($"      {signal.Name} = {Describe(signal)}");
+        }
+    }
+
+    return 0;
+}
+
+static string Property(List<Signal> signals, string name) =>
+    signals.OfType<PropertySignal>().First(s => s.Name == name).Value;
+
+static string Describe(Signal signal) => signal switch
+{
+    PropertySignal p => p.Value,
+    TextSignal t => t.Text,
+    VectorSignal v => $"vector of {v.Values.Length}",
+    _ => "",
+};
+
+static void Table(string title, IEnumerable<string> values)
+{
+    Console.WriteLine($"\n{title}");
+    foreach (var group in values.GroupBy(v => v).OrderByDescending(g => g.Count()).ThenBy(g => g.Key))
+        Console.WriteLine($"  {group.Key,-28} {group.Count(),4}");
+}
