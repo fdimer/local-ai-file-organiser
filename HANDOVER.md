@@ -5,10 +5,15 @@ Written 10 December 2026 for the Claude Code session that will build this projec
 ## Status
 
 - **The build started on 10 December 2026**, after the decisions below were settled with the owner.
-- **Built so far: stage 1 (scan) and the analyser interface.** The scanner lists the files under a root, keeps dependent folders whole, honours the user's exceptions, refuses system folders and drive roots, and leaves out links, hidden items and cloud-only files. The cheap analysers report extension, kind, name words, a year in the name, and the existing folder. Nothing moves files yet.
-- **Next: stage 2 (extract text)**, then embedding. Both need the owner's approval of the dependencies first (PdfEngine as a submodule, `Microsoft.ML.OnnxRuntime`, `Microsoft.ML.Tokenizers`).
-- The solution targets .NET 10 and has no package dependencies so far.
-- To check the scanner: `dotnet run --project src/FileOrganiser.Harness -- selftest testdata/<new name>`. It builds a synthetic folder and runs 20 checks against it. `testdata/` is not committed.
+- **Built so far: stage 1 (scan), stage 2 (extract text) and the analyser interface.** Nothing moves files yet.
+  - The scanner lists the files under a root, keeps dependent folders whole, honours the user's exceptions, refuses system folders and drive roots, and leaves out links, hidden items and cloud-only files.
+  - Text is read from plain text and Markdown, Word (.docx) and PDF, up to 100,000 characters per file. A PDF with no text is reported as a probable scan. Damaged or protected files are reported and skipped.
+  - The cheap analysers report extension, kind, name words, a year in the name, and the existing folder. The text analyser reports the text and the "scanned" property.
+- **Not yet read:** OCR for scans, Excel, PowerPoint, old .doc, RTF and OpenDocument files.
+- **Next: stage 3 (embed).** It needs the owner's approval of `Microsoft.ML.OnnxRuntime` and `Microsoft.ML.Tokenizers`, and the choice of model against the requirements below.
+- **Dependencies so far:** PdfEngine, the owner's own PDF library, as the `engine` git submodule. It brings `bblanchon.PDFium.Win32`, `.Linux` and `.macOS` and `StbImageSharp` from NuGet. None uses the network at run time. Clone with `git clone --recurse-submodules`.
+- The solution targets .NET 10.
+- To check the build: `dotnet run --project src/FileOrganiser.Harness -- selftest testdata/<new name>`. It builds a synthetic folder, including real PDF and Word files, and runs 29 checks against it. `testdata/` is not committed.
 
 ## The idea
 
@@ -111,5 +116,6 @@ A later product could keep the same model files and call them from another langu
 | --- | --- |
 | `HANDOVER.md` | This document |
 | `docs/study-guide.md` | The concepts behind the design, with a glossary and the open decisions |
-| `src/FileOrganiser.Core` | The library: `Scanning` (stage 1) and `Analysis` (the analyser interface and cheap analysers). No window, no packages. |
-| `src/FileOrganiser.Harness` | Console program: `scan`, `make-test-folder`, `selftest` |
+| `src/FileOrganiser.Core` | The library: `Scanning` (stage 1), `Extraction` (stage 2) and `Analysis` (the analyser interface and analysers). No window. |
+| `engine` | PdfEngine, as a git submodule |
+| `src/FileOrganiser.Harness` | Console program: `scan`, `text`, `make-test-folder`, `selftest` |

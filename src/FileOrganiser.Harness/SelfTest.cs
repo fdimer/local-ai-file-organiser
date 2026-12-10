@@ -1,4 +1,5 @@
 using FileOrganiser.Core.Analysis;
+using FileOrganiser.Core.Extraction;
 using FileOrganiser.Core.Scanning;
 
 namespace FileOrganiser.Harness;
@@ -66,8 +67,28 @@ public static class SelfTest
         Check("name words are split",
             new NameAnalyser().Analyse(camel).OfType<TextSignal>().Any(s => s.Text == "anzac biscuits"));
 
+        ExtractionResult Read(string relative, int maxChars = TextExtraction.DefaultMaxChars) =>
+            TextExtraction.Extract(result.Files.First(f => f.RelativePath == relative), maxChars);
+
+        Check("plain text is read", Read("lasagne.txt") is { Status: TextStatus.Extracted, Text.Length: > 100 });
+        Check("old Windows text is read with its accents",
+            Read("old notes latin1.txt").Text.StartsWith("Café menu and crème brûlée"));
+        Check("a Word document is read, one line per paragraph",
+            Read("Letter about travel insurance.docx") is { Status: TextStatus.Extracted } w && w.Text.Split('\n').Length == 4);
+        Check("a PDF with text is read",
+            Read("Tax summary 2024.pdf") is { Status: TextStatus.Extracted } p && p.Text.Contains("tax", StringComparison.OrdinalIgnoreCase));
+        Check("a PDF without text is reported as a probable scan",
+            Read("scan0001.pdf").Status == TextStatus.NoText);
+        Check("a damaged PDF is reported, not fatal", Read("broken.pdf").Status == TextStatus.Failed);
+        Check("a picture is unsupported for now", Read("IMG_2041.jpg").Status == TextStatus.Unsupported);
+        Check("long text is cut at the limit and flagged",
+            Read("lasagne.txt", 20) is { Truncated: true, Text.Length: <= 20 });
+        Check("the text analyser flags the scan",
+            new TextAnalyser().Analyse(result.Files.First(f => f.Name == "scan0001.pdf"))
+                .OfType<PropertySignal>().Any(s => s is { Name: "scanned", Value: "yes" }));
+
         var after = Listing(root);
-        Check("scanning changed nothing on disk", before.SequenceEqual(after));
+        Check("scanning and reading changed nothing on disk", before.SequenceEqual(after));
         foreach (var line in before.Except(after).Select(l => "was: " + l).Concat(after.Except(before).Select(l => "now: " + l)))
             Console.WriteLine($"        {line}");
 

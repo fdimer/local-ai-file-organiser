@@ -1,4 +1,5 @@
 ﻿using FileOrganiser.Core.Analysis;
+using FileOrganiser.Core.Extraction;
 using FileOrganiser.Core.Scanning;
 using FileOrganiser.Harness;
 
@@ -21,6 +22,9 @@ try
         case "scan" when args.Length >= 2:
             return Scan(args[1], Options(args, "--except"), args.Contains("--files"));
 
+        case "text" when args.Length == 2:
+            return Text(args[1]);
+
         case "selftest" when args.Length == 2:
             return SelfTest.Run(args[1]);
 
@@ -42,6 +46,7 @@ static int Usage()
           make-test-folder <new folder>      Create a synthetic folder to develop against.
           scan <folder> [--except <path>]... [--files]
                                              Report what is in a folder. Reads only.
+          text <folder>                      Report the text found in each file. Reads only.
           selftest <new folder>              Create a synthetic folder and check the scanner against it.
         """);
     return 2;
@@ -103,6 +108,40 @@ static int Scan(string folder, List<string> exceptions, bool listFiles)
     }
 
     return 0;
+}
+
+static int Text(string folder)
+{
+    var result = Scanner.Scan(new ScanOptions(folder));
+    if (!result.Scanned)
+    {
+        Console.WriteLine($"Not scanned: {result.Refusal}");
+        return 1;
+    }
+
+    var timer = System.Diagnostics.Stopwatch.StartNew();
+    var extracted = result.Files.Select(f => (File: f, Result: TextExtraction.Extract(f))).ToList();
+    timer.Stop();
+
+    Console.WriteLine($"Root: {result.Root}");
+    Console.WriteLine($"Files: {extracted.Count}   Time: {timer.ElapsedMilliseconds} ms");
+    Table("By outcome", extracted.Select(e => e.Result.Status.ToString()));
+
+    Console.WriteLine();
+    foreach (var (file, outcome) in extracted.Where(e => e.Result.Status != TextStatus.Unsupported))
+    {
+        var summary = outcome.Status == TextStatus.Extracted
+            ? $"{outcome.Text.Length,6} chars  {Preview(outcome.Text)}"
+            : $"{outcome.Status}: {outcome.Detail}";
+        Console.WriteLine($"  {file.RelativePath,-48} {summary}");
+    }
+    return 0;
+}
+
+static string Preview(string text)
+{
+    var line = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+    return line.Length > 50 ? line[..50] + "..." : line;
 }
 
 static string Property(List<Signal> signals, string name) =>
