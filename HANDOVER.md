@@ -51,19 +51,41 @@ These were agreed as non-negotiable, because moving files is destructive:
 - The acceptance test is to run the finished app with the network disabled and confirm every feature works.
 - Check each model's licence before distributing it.
 
+## Decisions settled (10 December 2026)
+
+**Scope.** The user picks one root folder. Everything beneath it, at any depth, is in scope, except folders the user lists as exceptions.
+
+**Folders that stay whole.** By default, git repositories, code projects and similar folders whose files depend on each other are detected by cheap markers (a `.git` folder, a project file, an `index.html`) and treated as one unit: moved whole or left alone, never dismantled.
+
+**Method.** Files are moved, not tagged.
+
+**Layout: one level per run.** A run creates one folder per category directly inside the root and nothing deeper. An existing subfolder is dismantled if it does not fit the proposed structure and kept if it does. Existing folders are also evidence: files already grouped in a named folder are free labels on day one.
+
+**Going deeper is a new run.** To subdivide a category, the user runs the program again with that category folder as the root (for example on `music`, which may then yield `sheets` and `books`). Each run clusters only the files under its root, so the distinctions it finds are the ones that matter within that folder.
+
+**Categories.** The program proposes categories from the content of the files; the user renames, merges or rejects them before anything moves. The number of categories adapts to the collection: a topic that is a small part of the root becomes one folder, and a topic that dominates the root is divided, provided its sub-groups are clearly distinct. The intended technique is hierarchical clustering with a cut that depends on each branch's share of the collection.
+
+**Expandable for specialised uses.** The first version does what is generally achievable from text and file properties. The core must allow specialised analysers to be added later (for example one that reads music notation and reports the time signature). Design: every source of evidence about a file sits behind one "analyser" interface that takes a file and returns signals (text, a vector, or named properties such as "scanned"). Extension, text-layer detection and the text embedding are the first analysers; grouping and prediction work on whatever signals the analysers return and know nothing about file types. For now analysers are compiled into the app; loading third-party analysers from separate files is not planned, because it would run outside code inside a program that moves files.
+
+**Consequences for the safety rules.**
+
+- The undo log records folders as well as files, so undo can recreate dismantled folders, including empty ones.
+- Removing an emptied folder is part of the proposal and needs approval like any move.
+- If added files later justify dividing or merging categories, that is offered as a proposal, never done automatically.
+
 ## Open decisions (the owner's to make)
 
-- [ ] Which folders it may touch, and which are permanently off limits
-- [ ] Whether it organises by moving files, or by tagging and leaving them in place
-- [ ] Whether categories follow topic, project or time, or whether the user defines them first
-- [ ] Target platform: Python prototype only, or a Windows app as the end goal
-- [ ] The oldest or weakest machine it should run on, which decides whether a language model is included
-- [ ] Which file types matter most at first (documents, photos, code, CAD)
-- [ ] Which embedding model to use. This was deliberately left open because the options change month to month: look up the current small CPU-friendly models at build time instead of relying on memory.
+- [x] Which folders it may touch, and which are permanently off limits (see above)
+- [x] Whether it organises by moving files, or by tagging and leaving them in place (see above)
+- [x] Whether categories follow topic, project or time, or whether the user defines them first (see above)
+- [x] Target platform: a Windows app, built directly in C# on .NET with no Python prototype. The embedding model runs through ONNX Runtime. The first milestone below still applies, but as a C# core library with a console harness for the dry run and the measurements; the window comes after the method is shown to beat the baseline.
+- [x] The oldest or weakest machine it should run on: a two-year-old laptop with low-end integrated graphics (such as Intel). Assumed floor, to be confirmed: 8 GB of memory. Consequences: the embedding model runs on the CPU only and the graphics card is not relied on; no language model in the first version (clusters are named by their most distinctive words), though this machine could carry a small one later.
+- [x] Which file types matter most at first: text documents (PDF, Word, plain text). All other files are sorted by cheap signals only (extension, name, dates) in the first version. Photos need a separate image embedding model and come later, as a new analyser. Code and CAD are covered by the "folders that stay whole" rule.
+- [ ] Which embedding model to use. Requirements agreed: English only; runs through ONNX Runtime on a CPU; small enough for the target laptop (roughly under a few hundred megabytes); a licence that allows bundling (such as MIT or Apache 2.0); replaceable behind the analyser interface. The specific model is chosen when the embedding stage is built. This was deliberately left open because the options change month to month: look up the current small CPU-friendly models at build time instead of relying on memory.
 
 ## Suggested first milestone
 
-A small Python prototype, sized for a weekend:
+Originally planned as a small Python prototype; now to be built in C# (see the platform decision above). The steps are unchanged:
 
 1. Scan a test folder and extract text from the easy formats.
 2. Embed each file and cluster the results.
