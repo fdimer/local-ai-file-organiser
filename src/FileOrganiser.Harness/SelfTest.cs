@@ -87,6 +87,8 @@ public static class SelfTest
             new TextAnalyser().Analyse(result.Files.First(f => f.Name == "scan0001.pdf"))
                 .OfType<PropertySignal>().Any(s => s is { Name: "scanned", Value: "yes" }));
 
+        EmbeddingTest.Check(Check, result);
+
         var after = Listing(root);
         Check("scanning and reading changed nothing on disk", before.SequenceEqual(after));
         foreach (var line in before.Except(after).Select(l => "was: " + l).Concat(after.Except(before).Select(l => "now: " + l)))

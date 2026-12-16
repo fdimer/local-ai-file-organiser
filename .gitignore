@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 
 # Synthetic test folders made by the harness
 /testdata/
+
+# Model files: large, downloaded separately (see HANDOVER.md)
+/models/

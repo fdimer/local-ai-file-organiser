@@ -25,6 +25,12 @@ try
         case "text" when args.Length == 2:
             return Text(args[1]);
 
+        case "embed" when args.Length == 2:
+            return EmbeddingTest.Report(args[1]);
+
+        case "speed" when args.Length == 1:
+            return EmbeddingTest.Speed();
+
         case "selftest" when args.Length == 2:
             return SelfTest.Run(args[1]);
 
@@ -47,6 +53,8 @@ static int Usage()
           scan <folder> [--except <path>]... [--files]
                                              Report what is in a folder. Reads only.
           text <folder>                      Report the text found in each file. Reads only.
+          embed <folder>                     Embed the documents and show each one's nearest neighbour.
+          speed                              Time the embedding model on this computer.
           selftest <new folder>              Create a synthetic folder and check the scanner against it.
         """);
     return 2;

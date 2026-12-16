@@ -5,15 +5,20 @@ Written 10 December 2026 for the Claude Code session that will build this projec
 ## Status
 
 - **The build started on 10 December 2026**, after the decisions below were settled with the owner.
-- **Built so far: stage 1 (scan), stage 2 (extract text) and the analyser interface.** Nothing moves files yet.
+- **Built so far: stage 1 (scan), stage 2 (extract text), stage 3 (embed) and the analyser interface.** Nothing moves files yet.
   - The scanner lists the files under a root, keeps dependent folders whole, honours the user's exceptions, refuses system folders and drive roots, and leaves out links, hidden items and cloud-only files.
   - Text is read from plain text and Markdown, Word (.docx) and PDF, up to 100,000 characters per file. A PDF with no text is reported as a probable scan. Damaged or protected files are reported and skipped.
   - The cheap analysers report extension, kind, name words, a year in the name, and the existing folder. The text analyser reports the text and the "scanned" property.
+  - Text is embedded with bge-small-en-v1.5 into a vector of 384 numbers, on the CPU. The model reads 512 tokens at once, so longer text is split into pieces and the vectors averaged; at most 8 pieces per file, spread evenly from start to end.
 - **Not yet read:** OCR for scans, Excel, PowerPoint, old .doc, RTF and OpenDocument files.
-- **Next: stage 3 (embed).** It needs the owner's approval of `Microsoft.ML.OnnxRuntime` and `Microsoft.ML.Tokenizers`, and the choice of model against the requirements below.
-- **Dependencies so far:** PdfEngine, the owner's own PDF library, as the `engine` git submodule. It brings `bblanchon.PDFium.Win32`, `.Linux` and `.macOS` and `StbImageSharp` from NuGet. None uses the network at run time. Clone with `git clone --recurse-submodules`.
+- **Next: stage 4 (group and predict):** cluster the vectors into proposed categories and compare with the file-extension baseline. No new dependency is expected. The synthetic folder is too easy to measure quality (files on a topic share whole sentences), so a more realistic test set is needed first.
+- **Not yet built, needed before real use:** storing each file's vector so that later runs only process new or changed files.
+- **Dependencies so far:** PdfEngine, the owner's own PDF library, as the `engine` git submodule. It brings `bblanchon.PDFium.Win32`, `.Linux` and `.macOS` and `StbImageSharp` from NuGet. `Microsoft.ML.OnnxRuntime` runs the model and `Microsoft.ML.Tokenizers` splits text into tokens. None is meant to use the network at run time; the test with the network disabled is still to be done. ONNX Runtime's Windows builds emit diagnostic events to Windows by default, and `TextEmbedder` switches that off. Clone with `git clone --recurse-submodules`.
+- **Model files** are not in git. Put both in `models/bge-small-en-v1.5/`, from https://huggingface.co/BAAI/bge-small-en-v1.5 (MIT licence, revision `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a`):
+  - `onnx/model.onnx`, saved as `model.onnx`: 133,093,490 bytes, SHA-256 `828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35`
+  - `vocab.txt`: 231,508 bytes, SHA-256 `07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3`
 - The solution targets .NET 10.
-- To check the build: `dotnet run --project src/FileOrganiser.Harness -- selftest testdata/<new name>`. It builds a synthetic folder, including real PDF and Word files, and runs 29 checks against it. `testdata/` is not committed.
+- To check the build: `dotnet run --project src/FileOrganiser.Harness -- selftest testdata/<new name>`. It builds a synthetic folder, including real PDF and Word files, and runs 42 checks against it. `testdata/` is not committed.
 
 ## The idea
 
@@ -88,7 +93,7 @@ These were agreed as non-negotiable, because moving files is destructive:
 - [x] Target platform: a Windows app, built directly in C# on .NET with no Python prototype. The embedding model runs through ONNX Runtime. The first milestone below still applies, but as a C# core library with a console harness for the dry run and the measurements; the window comes after the method is shown to beat the baseline.
 - [x] The oldest or weakest machine it should run on: a two-year-old laptop with low-end integrated graphics (such as Intel). Assumed floor, to be confirmed: 8 GB of memory. Consequences: the embedding model runs on the CPU only and the graphics card is not relied on; no language model in the first version (clusters are named by their most distinctive words), though this machine could carry a small one later.
 - [x] Which file types matter most at first: text documents (PDF, Word, plain text). All other files are sorted by cheap signals only (extension, name, dates) in the first version. Photos need a separate image embedding model and come later, as a new analyser. Code and CAD are covered by the "folders that stay whole" rule.
-- [ ] Which embedding model to use. Requirements agreed: English only; runs through ONNX Runtime on a CPU; small enough for the target laptop (roughly under a few hundred megabytes); a licence that allows bundling (such as MIT or Apache 2.0); replaceable behind the analyser interface. The specific model is chosen when the embedding stage is built. This was deliberately left open because the options change month to month: look up the current small CPU-friendly models at build time instead of relying on memory.
+- [x] Which embedding model to use: **bge-small-en-v1.5** (BAAI, MIT licence), chosen 16 December 2026. Requirements agreed: English only; runs through ONNX Runtime on a CPU; small enough for the target laptop (roughly under a few hundred megabytes); a licence that allows bundling (such as MIT or Apache 2.0); replaceable behind the analyser interface. Runner-up for a later upgrade: granite-embedding-small-english-r2, which reads 8,192 tokens at once but has no ONNX file in its official repository.
 
 ## Suggested first milestone
 
@@ -116,6 +121,6 @@ A later product could keep the same model files and call them from another langu
 | --- | --- |
 | `HANDOVER.md` | This document |
 | `docs/study-guide.md` | The concepts behind the design, with a glossary and the open decisions |
-| `src/FileOrganiser.Core` | The library: `Scanning` (stage 1), `Extraction` (stage 2) and `Analysis` (the analyser interface and analysers). No window. |
+| `src/FileOrganiser.Core` | The library: `Scanning` (stage 1), `Extraction` (stage 2), `Embedding` (stage 3) and `Analysis` (the analyser interface and analysers). No window. |
 | `engine` | PdfEngine, as a git submodule |
-| `src/FileOrganiser.Harness` | Console program: `scan`, `text`, `make-test-folder`, `selftest` |
+| `src/FileOrganiser.Harness` | Console program: `scan`, `text`, `embed`, `speed`, `make-test-folder`, `selftest` |
