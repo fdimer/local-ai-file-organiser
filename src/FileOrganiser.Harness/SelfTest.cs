@@ -88,6 +88,7 @@ public static class SelfTest
                 .OfType<PropertySignal>().Any(s => s is { Name: "scanned", Value: "yes" }));
 
         EmbeddingTest.Check(Check, result);
+        GroupingTest.Check(Check);
 
         var after = Listing(root);
         Check("scanning and reading changed nothing on disk", before.SequenceEqual(after));

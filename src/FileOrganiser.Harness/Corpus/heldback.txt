@@ -1,0 +1,48 @@
+# Synthetic documents held back for the final score. Do not tune the grouping on these.
+# One per line: topic | file name | text. Topics as in development.txt.
+garden|spring jobs.txt|Prune the roses before the buds break. Spread compost over the beds and dig in lightly. Sow peas and broad beans straight into the ground. Watch for snails after rain.
+garden|tomato log.md|Seedlings potted on in September, planted out once the nights were mild. Staked at 40 cm. Blossom end rot on the first fruit, fixed by watering more evenly.
+garden|soil test.pdf|Soil pH 5.4, low in calcium and phosphorus. Apply garden lime at 200 grams per square metre and retest in autumn. Organic matter is adequate.
+garden|native hedge.docx|Westringia and correa will screen the fence within three years. Plant 80 cm apart, mulch well, and tip prune twice a year. Both cope with dry summers once established.
+garden|worm farm.txt|Feed scraps in small amounts, no citrus or onion. Keep it shaded. Dilute the liquid until it looks like weak tea before putting it on pot plants.
+garden|irrigation.pdf|Drip line with emitters every 30 cm. Run each zone for 40 minutes at dawn, twice weekly in summer. Flush the filter monthly.
+garden|lemon tree.docx|Yellow leaves with green veins point to a lack of iron or magnesium. Feed the citrus in late winter, keep grass away from the trunk and cut off gall wasp swellings.
+garden|seed swap.txt|Bringing: heritage beans, rocket, sunflowers. Wanted: garlic bulbs, purple carrot, anything that flowers in shade.
+lease|residential tenancy.pdf|This agreement is made between the landlord and the tenant for a fixed term of twelve months. Rent is payable fortnightly in advance. The tenant must not sublet without written consent.
+lease|condition report.pdf|Entry condition report. Lounge: walls clean, small mark behind door. Kitchen: oven working, one cracked tile. Tenant to return the signed copy to the agent within seven days.
+lease|notice to vacate.docx|I give 28 days notice that I intend to leave the premises. Please arrange the final inspection and the return of the bond.
+lease|rent increase.pdf|Notice of proposed rent increase. From the date shown the weekly rent will rise. You may apply to the tribunal if you believe the increase is excessive.
+lease|repairs email.txt|Hi, the hot water has failed again and this is an urgent repair under the lease. Could the agent please send someone today? The previous tenant told me it happened to them too.
+lease|bond form.pdf|Rental bond lodgement. Amount equals four weeks rent. To be held by the authority until the tenancy ends. All tenants must sign.
+lease|strata bylaws.pdf|An owner or occupier must not park on common property, hang washing on the balcony facing the street, or keep an animal without approval of the owners corporation.
+software|readme.md|Install the dependencies, copy the sample configuration and run the server. Tests live beside the code. Open an issue before sending a large pull request.
+software|api notes.md|Every request needs a bearer token. Lists are paged, fifty items at a time. Errors return a JSON body with a code and a message. Retry on 503 with a delay.
+software|postmortem.docx|At 02:10 the database ran out of connections after a deployment removed the pool limit. We rolled back within half an hour. Action: add an alert on open connections.
+software|sql tips.txt|Add an index on the columns you filter by. Read the query plan before guessing. A left join with a where clause on the right table turns into an inner join.
+software|design cache.docx|Proposal to place a cache in front of the search service. Entries expire after five minutes. We considered writing through but the added complexity is not justified by the load.
+software|release 2.4.txt|Fixed a crash when the settings file is missing. Faster start-up. Dropped support for the old plugin format. Upgrade by replacing the executable.
+software|git cheatsheet.pdf|Create a branch, stage changes, commit, push. Rebase to tidy local history, never after sharing it. Use bisect to find the commit that introduced a bug.
+software|interview questions.docx|Explain the difference between a process and a thread. How does a hash table handle collisions? Write a function that reverses a linked list.
+pets/vet|bella vaccination.pdf|Vaccination certificate for Bella, kelpie, female, desexed. C5 booster given today. Next due in twelve months. Heartworm injection also given.
+pets/vet|surgery discharge.pdf|Your dog had a lump removed from the left flank under general anaesthetic. Keep the cone on for ten days. Give one anti-inflammatory tablet with food each morning.
+pets/vet|vet bill april.pdf|Consultation, dental scale under sedation, two extractions, antibiotics. Please bring your cat back for a check-up in a fortnight.
+pets/vet|cat kidney results.pdf|Blood and urine tests show early kidney disease in this twelve year old cat. Change to the renal diet and recheck creatinine in eight weeks.
+pets/vet|flea treatment.txt|Spot-on for the cat first of each month. Chew for the dog every three months covers ticks. The vet says never use the dog product on the cat.
+pets/vet|allergy plan.docx|Itchy paws and ear infections each spring. Vet suspects a grass allergy. Medicated wash weekly, ear drops for seven days, then skin test if the dog is no better.
+pets/vet|microchip.pdf|Microchip registration. Animal: cat, domestic short hair. The implanting veterinarian confirms the chip was scanned and read. Keep your address up to date.
+pets/training|puppy week one.docx|Reward the puppy the moment it sits. Keep sessions under five minutes. Take it outside after every meal and nap, and ignore accidents indoors.
+pets/training|recall.md|Start calling the dog in the hallway, then the yard, then the park on a long line. Pay every return with something better than what it left behind.
+pets/training|loose lead walking.pdf|Stop the instant the lead goes tight and wait. Move again when the dog looks back. Change direction often so that it learns to watch you.
+pets/training|cat scratching.txt|Put the post beside the sofa arm the cat already uses and rub it with catnip. Praise the cat for using it. Shouting only teaches it to wait until you leave.
+pets/training|obedience class.docx|Week 3: stay with distractions. Week 4: walking past other dogs calmly. Bring soft treats, a flat collar and patience. Homework is ten short stays a day.
+pets/training|barking.docx|Work out what sets the dog off: visitors, boredom or noise. Teach a quiet cue by rewarding silence, and block the view of the street.
+pets/training|crate guide.pdf|Feed meals in the crate with the door open. Close it for a minute, then five. The dog should choose to go in, so never use it as punishment.
+jobs|cover letter council.docx|I am applying for the position of project officer. In my current role I coordinate volunteers across six sites, and I would bring the same organisation to your team.
+jobs|cv 2025.pdf|Curriculum vitae. Employment history, education, referees on request. Skills: budgeting, stakeholder engagement, report writing. Full driver licence.
+jobs|selection criteria.docx|Demonstrated ability to work under pressure. When a colleague resigned in the middle of a grant round I took over the applications and all were submitted on time.
+jobs|interview prep.txt|Research the organisation. Have two examples of resolving conflict ready. Ask about the probation period and who the role reports to.
+jobs|offer letter.pdf|We are pleased to offer you the full-time position commencing on 3 March. Annual salary plus superannuation. Please sign and return the employment contract by Friday.
+jobs|reference for sam.docx|I supervised Sam for three years and recommend them without hesitation. They are reliable, learn quickly and were often asked to train new staff.
+-|knitting.txt|Cast on 88 stitches. Rib for 5 cm. Change to larger needles and work in stocking stitch until it measures 30 cm.
+-|eulogy draft.docx|She kept every letter anyone ever wrote to her, and answered all of them. The house was never locked and the kettle was never cold.
+-|telescope sale.txt|For sale: 200 mm reflector, two eyepieces, tripod a bit stiff. Pick up only, cash preferred.

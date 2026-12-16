@@ -1,0 +1,66 @@
+# Synthetic documents for developing the grouping. One per line: topic | file name | text.
+# A topic written a/b belongs to a, and to b when a is divided. Topic "-" fits nowhere.
+tax|INV-20817.pdf|Invoice 20817. Plumbing call-out and replacement of kitchen mixer tap. Labour two hours, parts as listed. Subtotal 310.00, GST 31.00, total due 341.00. Please pay within 14 days by direct deposit.
+tax|notice of assessment.pdf|Notice of assessment for the year ended 30 June. Your taxable income has been assessed. Tax withheld by your employer exceeds the amount owing and a refund will be paid to your nominated account.
+tax|deductions worksheet.docx|Work from home claim: 46 weeks at three days a week, fixed rate method. Desk chair depreciated over several years. Union fees and journal subscription claimed in full. Keep the diary as evidence.
+tax|q3 bas.docx|Business activity statement for the March quarter. GST collected on sales, GST credits on purchases, and PAYG instalment. Lodge and pay before 28 April to avoid a penalty.
+tax|electricity march.pdf|Electricity account. Usage for the billing period was 612 kWh. Supply charge and usage charge are shown overleaf. Amount due 198.45. A late fee applies to overdue accounts.
+tax|superannuation statement.pdf|Annual member statement. Opening balance, employer contributions, investment earnings, fees and insurance premiums, closing balance. Contributions tax of 15 per cent has been deducted.
+tax|letter to accountant.docx|Dear Helen, attached are the bank interest summaries and dividend statements you asked for. I sold the shares in October, so there will be a capital gain to declare. Can you tell me what else you need?
+tax|receipts list.txt|printer ink 64.95, office paper 12.00, train to client meeting 9.20, accounting software yearly plan 180.00, phone bill half business use. Scan the paper receipts before they fade.
+tax|quote-bathroom.pdf|Quotation for bathroom retiling. Remove existing tiles, waterproof, supply and lay new tiles. Price includes GST. A deposit of 20 per cent is payable on acceptance. Valid for 30 days.
+recipes|nonna ragu.docx|Brown the beef and pork mince in batches. Soften onion, carrot and celery in the same pot, add tomato paste and a glass of red wine, then cover and cook on the lowest heat for three hours. Serve over tagliatelle.
+recipes|banana bread.txt|Three very ripe bananas, mashed. 125 g melted butter, 1 cup brown sugar, 2 eggs, 1 and a half cups self-raising flour. Bake at 180 for 50 minutes or until a skewer comes out clean.
+recipes|thai green curry.md|Fry the curry paste in thick coconut cream until the oil separates. Add chicken thigh, eggplant and the rest of the coconut milk. Finish with fish sauce, palm sugar and basil leaves. Rice on the side.
+recipes|pickles.txt|Slice the cucumbers thin and salt them for an hour. Boil vinegar, sugar, mustard seeds and turmeric. Pack the jars hot and leave a week before opening.
+recipes|untitled3.docx|For the pastry rub cold butter into flour, add iced water a spoon at a time, rest in the fridge. Blind bake. Filling: leeks, gruyere, cream and three eggs. Good cold the next day.
+recipes|pizza dough.md|500 g strong flour, 325 ml water, 10 g salt, a pinch of dried yeast. Knead ten minutes, prove overnight in the refrigerator, shape into four balls. Oven as hot as it will go.
+recipes|christmas lunch plan.docx|Glaze the ham with marmalade and mustard the night before. Prawns and oysters on ice at noon. Potatoes in by eleven. Pavlova base can be made two days ahead; whip the cream at the last minute.
+recipes|dal.txt|Rinse the red lentils, simmer with turmeric and ginger until soft. In another pan heat ghee with cumin seeds, garlic and dried chilli and pour it over the top. Lemon and coriander to finish.
+recipes|slow cooker ideas.txt|Lamb shanks with rosemary. Pulled pork shoulder with apple cider. Beef cheeks in stout. Always sear the meat first, and thicken the juices at the end with cornflour.
+music/scores|Down by the river - lead sheet.pdf|Down by the River. Moderately slow, with feeling. Verse 1: G C G D, down by the river where the willows grow. Chorus: Em C G D, carry me home. Repeat chorus, fade. Capo 2.
+music/scores|waltz in a minor.pdf|Waltz in A minor for piano. Allegretto, 3/4. p dolce. cresc. poco rit. a tempo. Ped. D.C. al Fine. Second ending to coda.
+music/scores|choir - autumn carol SATB.pdf|Autumn Carol. SATB unaccompanied. Soprano, Alto, Tenor, Bass. Gently flowing. Golden, golden falls the leaf, mm, ah. mf, dim., pp. Breathe together at the bar line.
+music/scores|blues shuffle tab.txt|Standard tuning. Shuffle feel, 12 bar in E. E7 for four bars, A7 two bars, E7 two bars, B7, A7, E7, turnaround. e|--0--3--0-- B|--3--0-- G|--1-- hammer on, slide to 4th fret.
+music/scores|string quartet mvt 2.pdf|Quartet, second movement. Adagio sostenuto. Violin I, Violin II, Viola, Violoncello. con sordino. pizz. arco. espressivo. sul G. molto rall. attacca.
+music/scores|campfire songs.docx|Song words and chords. The Old Grey Mare Trots On: C F C G7. Lanterns on the Hill: D A Bm G, sing it twice through. Last verse slower, everyone joins the chorus.
+music/scores|trumpet part.pdf|Parade March. 1st Trumpet in B flat. Tempo di marcia. f marcato. Rest 8 bars. Trio, mp legato. 2nd time only. ff to the end. Tutti.
+music/scores|nocturne draft.pdf|Nocturne no. 2, piano solo. Andante cantabile, 6/8, five flats. Left hand arpeggios legato, una corda. rubato. 8va. Trill on the B flat. morendo, ppp.
+music/scores|bossa in d.pdf|Bossa in D. Medium bossa nova. Intro: Dmaj9 | Em7 A13 | repeat. Head: Dmaj9, G#m7b5, C#7, F#m7. Solos on form, then head out. Last bar fermata.
+music/scores|violin study 14.pdf|Study no. 14 for violin. Moderato. Staccato, upper half of the bow. Third position from bar 9. Segue. Slur two, detach two. Repeat with dotted rhythm.
+music/books|history of the fugue.pdf|The fugue reached its height in the early eighteenth century. This chapter traces how composers moved from the Renaissance ricercar to a form built on a single subject, and why later generations treated it as a test of learning.
+music/books|notes on harmony.docx|A dominant seventh contains a tritone, and the ear expects it to resolve inwards. Voice leading explains why parallel fifths were avoided. The chapter ends with exercises in writing four-part chorales.
+music/books|jazz essay.docx|Bebop changed the role of the rhythm section. Where swing drummers marked every beat on the bass drum, the new players moved the pulse to the ride cymbal, and improvisers began to build lines from the upper extensions of chords.
+music/books|how pianos work.pdf|When a key is pressed the hammer is thrown at the string and falls back at once, so the note can ring. The cast iron frame, introduced in the nineteenth century, let makers raise string tension and volume.
+music/books|biography chapter 3.pdf|By 1804 his hearing was failing, yet the composer began the largest symphony anyone had attempted. Letters to his publisher show how he argued over fees and corrected errors in the printed parts.
+music/books|ear training guide.md|Learn to recognise intervals by linking each to a tune you know. Sing before you play. Ten minutes a day is better than an hour once a week, and it helps to test yourself on recordings.
+music/books|folk collecting.docx|Collectors travelled from village to village writing down songs from older singers. They often smoothed out irregular metres and modal tunings, so the published versions tell us as much about the collectors as the singers.
+music/books|review orchestration manual.txt|A thorough orchestration manual, strongest on woodwind doublings. The author explains why a melody in octaves between flute and bassoon sounds hollow. Beginners may want a simpler text first.
+music/books|tuning and temperament.pdf|Equal temperament divides the octave into twelve equal steps, leaving every fifth slightly narrow. Earlier keyboard players chose temperaments that favoured some keys, which gave each key a distinct character.
+music/books|practice psychology.docx|Musicians who break a difficult passage into small sections, and mix them in random order, remember them better at the concert than those who play the piece through from the beginning each time.
+physics|problem set 4.pdf|A block of mass m slides down a frictionless incline of angle theta and strikes a spring of constant k. Find the maximum compression. Then repeat with a coefficient of kinetic friction of 0.2.
+physics|lab report pendulum.docx|We measured the period of a simple pendulum for eight lengths and fitted T squared against L. The slope gives g as 9.78 metres per second squared with an uncertainty of 0.05. Air resistance was neglected.
+physics|relativity notes.md|Simultaneity depends on the observer. The interval between two events is invariant under a Lorentz boost. Muons made in the upper atmosphere reach the ground because their clocks run slow in our frame.
+physics|maxwell summary.pdf|Gauss's law, no magnetic monopoles, Faraday induction, and Ampere's law with the displacement current. Combined in vacuum they give a wave equation whose speed is fixed by two constants.
+physics|lecture 11.pdf|The hydrogen atom: separate the Schrodinger equation in spherical coordinates. Quantum numbers n, l and m label the states. Energy depends only on n, until fine structure is included.
+physics|statmech ideas.txt|Count the microstates, take the logarithm, get the entropy. The partition function is a sum over states weighted by the Boltzmann factor. Heat capacity of a solid falls at low temperature.
+physics|optics bench.docx|Aligned the laser and recorded the two-slit interference pattern. Fringe spacing grew in proportion to the distance to the screen. Wavelength came out at 641 nm against the maker's 633 nm.
+physics|reading list.txt|Goldstein on classical mechanics, Griffiths for electrodynamics, Sakurai for quantum, and something gentle on tensors before starting general relativity.
+travel|lisbon.docx|Day one: tram up to the castle, then the old quarter on foot. Day two: train out to Sintra, leave early to beat the queues. The apartment host will meet us with the keys at four.
+travel|e-ticket.pdf|Electronic ticket. Passenger name as in passport. Departs Melbourne 22:15, arrives Singapore 04:50, terminal 1. Checked baggage 23 kg. Boarding closes 20 minutes before departure.
+travel|packing.txt|Passport, adaptor plugs, rain jacket, walking boots, sunscreen, photocopies of the visa, small daypack, earplugs for the overnight bus.
+travel|new zealand road trip.md|Pick up the campervan in Christchurch. Two nights by the lake, then over the pass to the west coast. Check the road is open before leaving. Book the glacier walk ahead.
+travel|hostel confirmation.pdf|Your reservation is confirmed. Check-in from 14:00, reception closes at 22:00. Linen is provided. Free cancellation up to 48 hours before arrival. City tax is payable in cash.
+travel|visa checklist.docx|Completed application form, two recent photographs, proof of onward travel, bank statement for three months, and a letter from the host. Processing takes about ten working days at the embassy.
+travel|diary week 2.docx|We crossed the border by boat this morning and found a guesthouse above the market. Too hot to walk until evening. Tomorrow we hire bicycles and ride out to the temples before sunrise.
+travel|insurance cover.pdf|Your travel insurance covers medical treatment overseas, cancelled flights and lost luggage. Keep the emergency number with you. Skiing is covered only if the winter option was chosen.
+health|blood test.pdf|Pathology report. Haemoglobin, white cell count and platelets within reference range. Cholesterol slightly raised. Vitamin D low; supplement suggested. Repeat in six months.
+health|physio exercises.docx|Lie on your back and tighten the stomach. Ten slow knee lifts on each side, twice a day. Stop if the pain travels down the leg. Ice the lower back after activity.
+health|referral.pdf|Dear Doctor, thank you for seeing this patient with six weeks of persistent shoulder pain. X-ray showed no fracture. No relief from anti-inflammatory tablets. Please assess and advise.
+health|vaccinations.txt|Tetanus booster 2019. Influenza every autumn. Hepatitis A, two doses. Mild fever after the last one, gone by the next day. Ask the clinic about shingles.
+health|sleep notes.md|Awake at three most nights this month. No coffee after midday helped a little. GP suggests keeping a regular bedtime and checking for sleep apnoea if the snoring continues.
+health|dentist plan.pdf|Treatment plan. Filling on the lower left molar, replace cracked crown, scale and clean. Local anaesthetic will be used. Avoid chewing on that side for 24 hours.
+-|wifi.txt|Network name is on the bottom of the router. Guest password changed after the party.
+-|birthday speech.docx|Forty years ago a small boy set fire to his father's shed, and tonight he is cutting a cake the size of it. Please raise your glasses.
+-|chess game.txt|1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6. I lost the exchange on move 23 and never got it back.
+-|lost cat poster.docx|Missing since Sunday: grey tabby with one white paw, answers to Biscuit. Please check your garages. Reward offered.

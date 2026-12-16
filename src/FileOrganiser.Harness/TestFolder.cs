@@ -140,6 +140,41 @@ public static class TestFolder
         File.SetAttributes(Path.Combine(root, "hidden-settings.ini"), FileAttributes.Hidden);
     }
 
+    /// <summary>Creates a new flat folder from given texts, in the format each file name calls for.</summary>
+    public static void CreateFrom(string path, IEnumerable<(string Name, string Text)> documents)
+    {
+        var root = Path.GetFullPath(path);
+        if (Directory.Exists(root) || File.Exists(root))
+            throw new IOException($"'{root}' already exists. Choose a new folder name.");
+        Directory.CreateDirectory(root);
+
+        foreach (var (name, text) in documents)
+        {
+            var target = Path.Combine(root, name);
+            var lines = Wrap(text, 80);
+            switch (Path.GetExtension(name))
+            {
+                case ".pdf": WritePdf(target, lines); break;
+                case ".docx": WriteDocx(target, text); break;
+                default: File.WriteAllText(target, text); break;
+            }
+        }
+    }
+
+    private static string Wrap(string text, int width)
+    {
+        var wrapped = new StringBuilder();
+        var column = 0;
+        foreach (var word in text.Split(' '))
+        {
+            if (column > 0 && column + word.Length >= width) { wrapped.Append('\n'); column = 0; }
+            else if (column > 0) { wrapped.Append(' '); column++; }
+            wrapped.Append(word);
+            column += word.Length;
+        }
+        return wrapped.ToString();
+    }
+
     private static string Body(string topic, int seed)
     {
         var sentences = Topics.First(t => t.Topic == topic).Sentences;

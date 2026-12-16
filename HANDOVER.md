@@ -5,20 +5,34 @@ Written 10 December 2026 for the Claude Code session that will build this projec
 ## Status
 
 - **The build started on 10 December 2026**, after the decisions below were settled with the owner.
-- **Built so far: stage 1 (scan), stage 2 (extract text), stage 3 (embed) and the analyser interface.** Nothing moves files yet.
+- **Built so far: stage 1 (scan), stage 2 (extract text), stage 3 (embed), the first half of stage 4 (group and name) and the analyser interface.** Nothing moves files yet.
   - The scanner lists the files under a root, keeps dependent folders whole, honours the user's exceptions, refuses system folders and drive roots, and leaves out links, hidden items and cloud-only files.
   - Text is read from plain text and Markdown, Word (.docx) and PDF, up to 100,000 characters per file. A PDF with no text is reported as a probable scan. Damaged or protected files are reported and skipped.
   - The cheap analysers report extension, kind, name words, a year in the name, and the existing folder. The text analyser reports the text and the "scanned" property.
   - Text is embedded with bge-small-en-v1.5 into a vector of 384 numbers, on the CPU. The model reads 512 tokens at once, so longer text is split into pieces and the vectors averaged; at most 8 pieces per file, spread evenly from start to end.
+  - Documents are grouped by meaning and each group is given a suggested name. Method: a Ward tree over the vectors, cut at the number of groups with the best mean silhouette; a group holding more than half the files is then divided once more if its halves are clearly distinct. Files nearer to another group, and groups under 3 files, get no suggestion.
+  - Names are the two words, among a group's most distinctive, that the model places closest to the group's meaning. They are rough and expected to be edited.
 - **Not yet read:** OCR for scans, Excel, PowerPoint, old .doc, RTF and OpenDocument files.
-- **Next: stage 4 (group and predict):** cluster the vectors into proposed categories and compare with the file-extension baseline. No new dependency is expected. The synthetic folder is too easy to measure quality (files on a topic share whole sentences), so a more realistic test set is needed first.
+- **Measured on 16 December 2026** (`measure development` and `measure heldback`), against sorting by file extension. Precision: of the pairs put together, the share that belong together. Recall: of the pairs that belong together, the share put together.
+
+  | Collection | Precision | Recall | F1 | F1 by extension |
+  | --- | --- | --- | --- | --- |
+  | Development, many topics | 0.89 | 0.92 | 0.90 | 0.18 |
+  | Development, one dominant | 1.00 | 0.93 | 0.96 | 0.36 |
+  | Development, one topic only | 1.00 | 0.90 | 0.95 | 0.48 |
+  | Held back, many topics | 0.92 | 0.56 | 0.69 | 0.21 |
+  | Held back, one dominant | 1.00 | 0.76 | 0.86 | 0.29 |
+  | Held back, one topic only | 1.00 | 0.60 | 0.75 | 0.40 |
+
+  The held-back set was scored once, after the method was fixed. Its weakness is dividing too finely (pets and software each became two groups). It has now been seen, so a change made to improve that needs a new held-back set to prove it. All documents are short, synthetic and written by Claude; real files are still untested.
+- **Next: the second half of stage 4 (learn from decisions):** fit a nearest-neighbour classifier on accepted and rejected suggestions. Files without text are not grouped yet; they are to be sorted by kind, name and date. Existing folder names are not yet used as evidence or as group names.
 - **Not yet built, needed before real use:** storing each file's vector so that later runs only process new or changed files.
 - **Dependencies so far:** PdfEngine, the owner's own PDF library, as the `engine` git submodule. It brings `bblanchon.PDFium.Win32`, `.Linux` and `.macOS` and `StbImageSharp` from NuGet. `Microsoft.ML.OnnxRuntime` runs the model and `Microsoft.ML.Tokenizers` splits text into tokens. None is meant to use the network at run time; the test with the network disabled is still to be done. ONNX Runtime's Windows builds emit diagnostic events to Windows by default, and `TextEmbedder` switches that off. Clone with `git clone --recurse-submodules`.
 - **Model files** are not in git. Put both in `models/bge-small-en-v1.5/`, from https://huggingface.co/BAAI/bge-small-en-v1.5 (MIT licence, revision `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a`):
   - `onnx/model.onnx`, saved as `model.onnx`: 133,093,490 bytes, SHA-256 `828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35`
   - `vocab.txt`: 231,508 bytes, SHA-256 `07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3`
 - The solution targets .NET 10.
-- To check the build: `dotnet run --project src/FileOrganiser.Harness -- selftest testdata/<new name>`. It builds a synthetic folder, including real PDF and Word files, and runs 42 checks against it. `testdata/` is not committed.
+- To check the build: `dotnet run --project src/FileOrganiser.Harness -- selftest testdata/<new name>`. It builds a synthetic folder, including real PDF and Word files, and runs 50 checks against it. `testdata/` is not committed.
 
 ## The idea
 
@@ -121,6 +135,6 @@ A later product could keep the same model files and call them from another langu
 | --- | --- |
 | `HANDOVER.md` | This document |
 | `docs/study-guide.md` | The concepts behind the design, with a glossary and the open decisions |
-| `src/FileOrganiser.Core` | The library: `Scanning` (stage 1), `Extraction` (stage 2), `Embedding` (stage 3) and `Analysis` (the analyser interface and analysers). No window. |
+| `src/FileOrganiser.Core` | The library: `Scanning` (stage 1), `Extraction` (stage 2), `Embedding` (stage 3), `Grouping` (stage 4) and `Analysis` (the analyser interface and analysers). No window. |
 | `engine` | PdfEngine, as a git submodule |
-| `src/FileOrganiser.Harness` | Console program: `scan`, `text`, `embed`, `speed`, `make-test-folder`, `selftest` |
+| `src/FileOrganiser.Harness` | Console program: `scan`, `text`, `embed`, `measure`, `speed`, `make-test-folder`, `selftest` |
