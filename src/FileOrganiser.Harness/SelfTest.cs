@@ -90,6 +90,15 @@ public static class SelfTest
         EmbeddingTest.Check(Check, result);
         GroupingTest.Check(Check);
 
+        var full = Captured(() => Suggest.Run(root, [], countsOnly: false));
+        Check("suggestions account for every file in scope",
+            result.Files.All(f => full.Split('\n').Count(l => l.Trim() == f.RelativePath) == 1));
+        var counts = Captured(() => Suggest.Run(root, [], countsOnly: true));
+        Check("the counts-only report names no file or folder",
+            counts.Contains("Files:") && !counts.Contains(root)
+            && !result.Files.Any(f => counts.Contains(Path.GetFileNameWithoutExtension(f.Name), StringComparison.OrdinalIgnoreCase))
+            && !result.WholeFolders.Any(w => counts.Contains(w.RelativePath, StringComparison.OrdinalIgnoreCase)));
+
         var after = Listing(root);
         Check("scanning and reading changed nothing on disk", before.SequenceEqual(after));
         foreach (var line in before.Except(after).Select(l => "was: " + l).Concat(after.Except(before).Select(l => "now: " + l)))
@@ -98,6 +107,16 @@ public static class SelfTest
         Console.WriteLine(failures == 0 ? "\nAll checks passed." : $"\n{failures} check(s) failed.");
         Console.WriteLine($"Test folder left at: {root}");
         return failures == 0 ? 0 : 1;
+    }
+
+    private static string Captured(Func<int> command)
+    {
+        var console = Console.Out;
+        using var writer = new StringWriter();
+        Console.SetOut(writer);
+        try { command(); }
+        finally { Console.SetOut(console); }
+        return writer.ToString();
     }
 
     /// <summary>

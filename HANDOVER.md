@@ -25,6 +25,8 @@ Written 10 December 2026 for the Claude Code session that will build this projec
   | Held back, one topic only | 1.00 | 0.60 | 0.75 | 0.40 |
 
   The held-back set was scored once, after the method was fixed. Its weakness is dividing too finely (pets and software each became two groups). It has now been seen, so a change made to improve that needs a new held-back set to prove it. All documents are short, synthetic and written by Claude; real files are still untested.
+- **Trying it on real files:** `dotnet run -c Release --project src/FileOrganiser.Harness -- suggest "<folder>"` prints the folders it would propose, the files in each, and everything left out with the reason. It reads only. `--except <path>` leaves something out; `--counts` prints numbers with no file names, folder names or words from the files. Use a copy of the files, as the safety rules say. The owner runs this outside the Claude session, because anything Claude reads leaves the computer.
+- **Seen with `suggest` on 19 of the development documents:** one of the two groups mixed music, physics and games, so small collections with many topics can be merged too coarsely.
 - **Next: the second half of stage 4 (learn from decisions):** fit a nearest-neighbour classifier on accepted and rejected suggestions. Files without text are not grouped yet; they are to be sorted by kind, name and date. Existing folder names are not yet used as evidence or as group names.
 - **Not yet built, needed before real use:** storing each file's vector so that later runs only process new or changed files.
 - **Dependencies so far:** PdfEngine, the owner's own PDF library, as the `engine` git submodule. It brings `bblanchon.PDFium.Win32`, `.Linux` and `.macOS` and `StbImageSharp` from NuGet. `Microsoft.ML.OnnxRuntime` runs the model and `Microsoft.ML.Tokenizers` splits text into tokens. None is meant to use the network at run time; the test with the network disabled is still to be done. ONNX Runtime's Windows builds emit diagnostic events to Windows by default, and `TextEmbedder` switches that off. Clone with `git clone --recurse-submodules`.
@@ -32,7 +34,7 @@ Written 10 December 2026 for the Claude Code session that will build this projec
   - `onnx/model.onnx`, saved as `model.onnx`: 133,093,490 bytes, SHA-256 `828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35`
   - `vocab.txt`: 231,508 bytes, SHA-256 `07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3`
 - The solution targets .NET 10.
-- To check the build: `dotnet run --project src/FileOrganiser.Harness -- selftest testdata/<new name>`. It builds a synthetic folder, including real PDF and Word files, and runs 50 checks against it. `testdata/` is not committed.
+- To check the build: `dotnet run --project src/FileOrganiser.Harness -- selftest testdata/<new name>`. It builds a synthetic folder, including real PDF and Word files, and runs 52 checks against it. `testdata/` is not committed.
 
 ## The idea
 
@@ -137,4 +139,4 @@ A later product could keep the same model files and call them from another langu
 | `docs/study-guide.md` | The concepts behind the design, with a glossary and the open decisions |
 | `src/FileOrganiser.Core` | The library: `Scanning` (stage 1), `Extraction` (stage 2), `Embedding` (stage 3), `Grouping` (stage 4) and `Analysis` (the analyser interface and analysers). No window. |
 | `engine` | PdfEngine, as a git submodule |
-| `src/FileOrganiser.Harness` | Console program: `scan`, `text`, `embed`, `measure`, `speed`, `make-test-folder`, `selftest` |
+| `src/FileOrganiser.Harness` | Console program: `scan`, `text`, `suggest`, `embed`, `measure`, `speed`, `make-test-folder`, `selftest` |

@@ -7,6 +7,9 @@ using FileOrganiser.Harness;
 // it is given, except make-test-folder and selftest, which create a new synthetic
 // folder and never touch an existing one.
 
+// So that accented file names print correctly.
+Console.OutputEncoding = new System.Text.UTF8Encoding(false);
+
 if (args.Length == 0)
     return Usage();
 
@@ -24,6 +27,9 @@ try
 
         case "text" when args.Length == 2:
             return Text(args[1]);
+
+        case "suggest" when args.Length >= 2:
+            return Suggest.Run(args[1], Options(args, "--except"), args.Contains("--counts"));
 
         case "embed" when args.Length == 2:
             return EmbeddingTest.Report(args[1]);
@@ -56,6 +62,9 @@ static int Usage()
           scan <folder> [--except <path>]... [--files]
                                              Report what is in a folder. Reads only.
           text <folder>                      Report the text found in each file. Reads only.
+          suggest <folder> [--except <path>]... [--counts]
+                                             Show the folders that would be proposed. Reads only.
+                                             --counts prints numbers without any names.
           embed <folder>                     Embed the documents and show each one's nearest neighbour.
           measure <development|heldback> [--tree]
                                              Score the proposed groups on documents with known answers.
