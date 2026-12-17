@@ -50,6 +50,26 @@ public static class LibraryTest
             proposed.Files.All(f => f.Groups.Count == 1) && organiser.Find("cooking") == recipes);
         check("confirmed files are no longer suggested", !organiser.Propose().NewGroups.SelectMany(g => g.Files).Any(f => f.Groups.Count > 0));
 
+        string Shown(IEnumerable<ProposedGroup> groups) => string.Join("|", groups.SelectMany(g => g.All())
+            .Select(g => $"{g.Number} {g.Name} {string.Join(',', g.Files.Select(f => f.Id))}"));
+        organiser.Refresh();
+        var offered = organiser.Propose().NewGroups;
+        var restBefore = Shown(offered.Skip(1));
+        var one = organiser.Accept(offered[0]);
+        check("the other suggestions stay as they are when one is accepted", Shown(organiser.Propose().NewGroups) == restBefore && restBefore != "");
+        store.Save(index);
+        check("suggestions are the same after saving and loading",
+            Shown(new Organiser(store.Load(root)!, embedder.Embed).Propose().NewGroups) == restBefore);
+        organiser.Remove(one);
+        check("removing the group brings its suggestion back", Shown(organiser.Propose().NewGroups) == Shown(offered));
+        var parent = organiser.Propose().NewGroups.SelectMany(g => g.All()).First(g => g.Children.Count > 0);
+        var kept = Shown(parent.Children);
+        organiser.Reject(parent);
+        check("groups inside a rejected group move up and keep their numbers",
+            Shown(organiser.Propose().NewGroups).Contains(kept) && organiser.Propose().NewGroups.All(g => g.Number != parent.Number));
+        index.RejectedSets.Clear();
+        organiser.Refresh();
+
         store.Save(index);
         var loaded = store.Load(root)!;
         check("the index is the same after saving and loading",

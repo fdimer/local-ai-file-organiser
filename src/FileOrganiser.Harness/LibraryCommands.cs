@@ -15,7 +15,7 @@ public static class LibraryCommands
     public const string Reader = "bge-small-en-v1.5/1";
 
     public static readonly string[] Names =
-        ["index", "tree", "accept", "reject", "place", "rename", "move-group", "remove-group", "forget"];
+        ["index", "tree", "accept", "reject", "place", "rename", "move-group", "remove-group", "refresh", "forget"];
 
     /// <param name="args">The command, the folder, then what the command needs, without options.</param>
     public static int Run(IReadOnlyList<string> args, IReadOnlyList<string> exceptions, string? storeFolder, string? name, bool also, bool countsOnly)
@@ -55,12 +55,14 @@ public static class LibraryCommands
                 Console.WriteLine($"Not scanned: {report.Refusal}");
                 return 1;
             }
+            var updated = new Organiser(index, embedder.Embed);
+            updated.Propose();
             store.Save(index);
             if (report.RootProject is not null)
                 Console.WriteLine($"This folder is itself a {report.RootProject}, so only the documents in it are listed.");
             Console.WriteLine($"Unchanged {report.Unchanged}, new {report.Added}, changed {report.Changed}, " +
                               $"moved {report.Moved}, not found {report.Missing}, left out {report.Skipped.Count}.");
-            Show(new Organiser(index, embedder.Embed), countsOnly);
+            Show(updated, countsOnly);
             return 0;
         }
 
@@ -91,6 +93,12 @@ public static class LibraryCommands
     private static string Decide(Organiser organiser, IReadOnlyList<string> args, string? name, bool also)
     {
         string Arg(int i) => i < args.Count ? args[i] : throw new ArgumentException("Something is missing from the command.");
+        if (args[0] == "refresh")
+        {
+            organiser.Refresh();
+            organiser.Propose();
+            return "The suggestions have been worked out again.";
+        }
         ConfirmedGroup Group(string path) => organiser.Find(path) ?? throw new ArgumentException($"There is no group '{path}'.");
         var proposal = organiser.Propose();
         var proposed = proposal.NewGroups.SelectMany(g => g.All()).FirstOrDefault(g => Same(g.Number, Arg(2)));

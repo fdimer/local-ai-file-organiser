@@ -48,11 +48,21 @@ Written 10 December 2026 for the Claude Code session that will build this projec
   - So on unseen synthetic documents it is level with the flat method, not better. It was kept because the virtual tree needs levels, and because it gave sensible results on the owner's medical files.
   - After that score, a self-test showed unrelated topics being joined under umbrella groups; the rule for related halves was added to stop it. Found on this set did not change; real became 0.70, 0.67 and 1.00. That rule has not been tested on unseen documents.
   - The synthetic documents are one to three sentences long, so their vectors are weak evidence. Further tuning on them is unlikely to help. Better evidence: longer documents, and the user's own corrections.
+  - **Vague groups at the top (17 December 2026).** On a mixed folder of the owner's, medical files, maths books and letters were put under one top group, because the best flat division was roughly "financial" and "everything else". Broad groups are now shown only when their halves are clearly related. Chosen on 84 collections mixed from the first four sets; checked once on 81 from a new set, `heldback4`:
+
+    | heldback4 | Found | Real | Files under a top group of mixed topics |
+    | --- | --- | --- | --- |
+    | Before | 0.795 | 0.794 | 20% |
+    | After | 0.782 | 0.805 | 8% |
+
+    The cost: a broad topic whose parts differ a good deal is more often shown as its parts side by side, without a heading above them (music scores and books about music, for example). The owner asked for that where a topic dominates; elsewhere the user can make the heading.
+
+    Taking a finer flat division instead was also tried, and made the groups worse.
   - Known gaps: whether two extra files disturb the tree is not measured, and confirmed groups are not yet kept fixed (that needs the stored index).
 - **The stored index, the confirmed tree and the learning are built (17 December 2026)**, in `Library`. Files on disk are still only read.
   - **Index:** one JSON file per root folder, in `%LOCALAPPDATA%\LocalAiFileOrganiser`. It holds file names, vectors, up to 300 frequent words per file (for naming groups) and the user's tree, but not the text. It is never kept inside the organised folder, which may be synchronised to a cloud service. It is not encrypted. Saving swaps in a new file and keeps the previous one as `.bak`; a damaged index is reported, never replaced.
   - **Updating** reads only new and changed files. A moved or renamed file is recognised by its contents (files without a text reader: by size and time of change) and keeps its place. Files that vanish are remembered. Projects appear as one item.
-  - **Tree:** only the user's decisions change confirmed groups. A file can be in several. Turned-down suggestions are remembered.
+  - **Tree:** only the user's decisions change confirmed groups. A file can be in several. Turned-down suggestions are remembered. Suggested new groups keep their names and numbers while the user works through them; they are worked out again by `index` or `refresh`.
   - **Learning** (`Learner`): nearest neighbours over the confirmed files, working down the tree. It says nothing when two groups fit about equally, when the file is hardly nearer to the group than to files in general, or when it is nearest to a file the user rejected from that group.
   - Scores (`learn <set>`), 5 files confirmed per topic. Right: the share of suggestions that were right. Placed: the share of files on confirmed topics given their group.
 
@@ -73,7 +83,7 @@ Written 10 December 2026 for the Claude Code session that will build this projec
   - `onnx/model.onnx`, saved as `model.onnx`: 133,093,490 bytes, SHA-256 `828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35`
   - `vocab.txt`: 231,508 bytes, SHA-256 `07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3`
 - The solution targets .NET 10.
-- To check the build: `dotnet run --project src/FileOrganiser.Harness -- selftest testdata/<new name>`. It builds a synthetic folder, including real PDF and Word files, and runs 93 checks against it. `testdata/` is not committed.
+- To check the build: `dotnet run --project src/FileOrganiser.Harness -- selftest testdata/<new name>`. It builds a synthetic folder, including real PDF and Word files, and runs 99 checks against it. `testdata/` is not committed.
 
 ## The idea
 

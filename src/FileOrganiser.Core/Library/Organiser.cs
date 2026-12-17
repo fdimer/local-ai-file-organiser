@@ -23,8 +23,9 @@ public sealed record Proposal(
 /// <summary>
 /// The virtual tree. Works out suggestions from the index, and records the user's decisions
 /// in it. Nothing here touches a file on disk, and only a user's decision changes the
-/// confirmed tree. Suggestions follow from the index alone, so they stay the same until
-/// the index changes.
+/// confirmed tree. Suggested new groups are worked out once and then stay put, with the
+/// same names and numbers, until <see cref="Refresh"/> or a new look at the folder. Files
+/// leave them as they are placed. Suggestions for confirmed groups follow every decision.
 /// </summary>
 /// <param name="embed">Turns a word into a vector, for naming groups.</param>
 public sealed class Organiser(FileIndex index, Func<string, float[]?> embed)
@@ -33,8 +34,15 @@ public sealed class Organiser(FileIndex index, Func<string, float[]?> embed)
 
     public FileIndex Index => index;
 
+    /// <summary>Has the suggested new groups worked out again, from the files not yet placed.</summary>
+    public void Refresh() => index.Suggestions = null;
+
     public Proposal Propose()
     {
+        var waiting = index.Files
+            .Where(f => f.Groups.Count == 0 && f.Presence is (Presence.Here or Presence.CloudOnly))
+            .OrderBy(f => f.Path, StringComparer.OrdinalIgnoreCase)
+            .ToList();
         var learner = new Learner(index.Groups.Select(g => new LearnedGroup(
             g.Id, g.Parent,
             index.Files.Where(f => f.Vector is not null && f.Groups.Contains(g.Id)).Select(f => f.Vector!).ToList(),
@@ -42,21 +50,35 @@ public sealed class Organiser(FileIndex index, Func<string, float[]?> embed)
             index.Files.Where(f => f.Vector is not null).Select(f => f.Vector!).ToList());
         var groups = index.Groups.ToDictionary(g => g.Id);
 
-        var additions = new List<(IndexedFile, ConfirmedGroup)>();
-        var left = new List<IndexedFile>();
-        var silent = new List<IndexedFile>();
-        foreach (var file in index.Files.Where(f => f.Groups.Count == 0 && f.Presence is Presence.Here or Presence.CloudOnly)
-                     .OrderBy(f => f.Path, StringComparer.OrdinalIgnoreCase))
+        ConfirmedGroup? Fits(IndexedFile file) =>
+            file.Vector is not null && learner.Suggest(file.Vector, file.NotGroups) is { } id ? groups[id] : null;
+
+        if (index.Suggestions is null)
         {
-            if (file.Vector is null) silent.Add(file);
-            else if (learner.Suggest(file.Vector, file.NotGroups) is { } id) additions.Add((file, groups[id]));
-            else left.Add(file);
+            var left = waiting.Where(f => f.Vector is not null && Fits(f) is null).ToList();
+            var tree = GroupTree.Build(left.Select(f => f.Vector!).ToList());
+            index.Suggestions = Named(WithoutRejected(tree.Groups, left), left, "S");
         }
 
-        var tree = GroupTree.Build(left.Select(f => f.Vector!).ToList());
-        var proposed = Named(WithoutRejected(tree.Groups, left), left, "S");
+        var available = waiting.ToDictionary(f => f.Id);
+        var proposed = index.Suggestions.Select(s => Remaining(s, available)).OfType<ProposedGroup>().ToList();
         var grouped = proposed.SelectMany(g => g.Files).ToHashSet();
-        return new Proposal(additions, proposed, left.Where(f => !grouped.Contains(f)).Concat(silent).ToList());
+        var others = waiting.Where(f => !grouped.Contains(f)).Select(f => (File: f, Group: Fits(f))).ToList();
+        return new Proposal(
+            others.Where(o => o.Group is not null).Select(o => (o.File, o.Group!)).ToList(),
+            proposed,
+            others.Where(o => o.Group is null).Select(o => o.File).ToList());
+    }
+
+    /// <summary>What is left of a suggested group once the files placed since are taken out, or null when nothing is.</summary>
+    private static ProposedGroup? Remaining(StoredSuggestion stored, Dictionary<int, IndexedFile> available)
+    {
+        var children = stored.Children.Select(c => Remaining(c, available)).OfType<ProposedGroup>().ToList();
+        var files = stored.Loose.Where(available.ContainsKey).Select(id => available[id])
+            .Concat(children.SelectMany(c => c.Files))
+            .OrderBy(f => f.Path, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        return files.Count > 0 ? new ProposedGroup(stored.Number, stored.Name, files, children) : null;
     }
 
     /// <summary>Drops groups the user has turned down; groups inside them move up a level.</summary>
@@ -76,7 +98,7 @@ public sealed class Organiser(FileIndex index, Func<string, float[]?> embed)
     }
 
     /// <summary>Names groups that stand side by side against each other and the files around them.</summary>
-    private List<ProposedGroup> Named(IReadOnlyList<TreeGroup> groups, List<IndexedFile> files, string prefix, IReadOnlyList<int>? around = null)
+    private List<StoredSuggestion> Named(IReadOnlyList<TreeGroup> groups, List<IndexedFile> files, string prefix, IReadOnlyList<int>? around = null)
     {
         if (groups.Count == 0) return [];
         around ??= Enumerable.Range(0, files.Count).ToList();
@@ -86,8 +108,8 @@ public sealed class Organiser(FileIndex index, Func<string, float[]?> embed)
             around.Select(i => (IReadOnlyCollection<string>)files[i].Words).ToList(),
             around.Select(i => files[i].Vector!).ToList(),
             embed);
-        return groups.Select((g, n) => new ProposedGroup(
-            $"{prefix}{n + 1}", names[n], g.Items.Select(i => files[i]).ToList(),
+        return groups.Select((g, n) => new StoredSuggestion(
+            $"{prefix}{n + 1}", names[n], g.Loose.Select(i => files[i].Id).ToList(),
             Named(g.Children, files, $"{prefix}{n + 1}.", g.Items))).ToList();
     }
 
@@ -104,9 +126,19 @@ public sealed class Organiser(FileIndex index, Func<string, float[]?> embed)
         return group;
     }
 
-    /// <summary>Turns a suggested group down, so that it is not suggested again.</summary>
-    public void Reject(ProposedGroup proposed) =>
+    /// <summary>
+    /// Turns a suggested group down, so that it is not suggested again. Groups inside it were
+    /// not turned down: they move up a level and keep their numbers.
+    /// </summary>
+    public void Reject(ProposedGroup proposed)
+    {
         index.RejectedSets.Add(proposed.Files.Select(f => f.Id).Order().ToList());
+        if (index.Suggestions is not null)
+            index.Suggestions = Without(index.Suggestions, proposed.Number);
+    }
+
+    private static List<StoredSuggestion> Without(List<StoredSuggestion> groups, string number) =>
+        groups.SelectMany(g => g.Number == number ? g.Children : [g with { Children = Without(g.Children, number) }]).ToList();
 
     /// <summary>Says that a file does not belong in a group, whether confirmed there or only suggested.</summary>
     public void Reject(IndexedFile file, ConfirmedGroup group)

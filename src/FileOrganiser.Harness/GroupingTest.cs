@@ -92,13 +92,20 @@ public static class GroupingTest
         var results = scenarios.Select(Evaluate).ToList();
         check("a divisible topic stays whole when it is one of many", results[0].Proposal.Groups.Count == 6);
         check("the same topic is divided when it holds the majority", results[1].Proposal.Groups.Count == 3);
+        var everything = scenarios[0].Documents;
+        check("no group at the top mixes three unrelated topics",
+            GroupTree.Build(everything.Select(d => d.Vector).ToList()).Groups.All(g =>
+                g.Items.Select(i => everything[i].Topic).Where(t => t != "-").GroupBy(t => t).Count(t => t.Count() >= 3) < 3));
         var dominated = scenarios[1].Documents;
         var levels = GroupTree.Build(dominated.Select(d => d.Vector).ToList());
         check("every file appears once in the tree or outside it",
             levels.All().SelectMany(g => g.Loose).Concat(levels.Ungrouped).Order()
                 .SequenceEqual(Enumerable.Range(0, dominated.Count)));
-        check("a topic is shown with its parts beneath it",
-            levels.Groups.Any(g => g.Children.Count >= 2 && g.Items.All(i => dominated[i].Topic.StartsWith("music/"))));
+        check("the parts of a topic that dominates are groups of their own",
+            new[] { "music/scores", "music/books" }.All(topic => levels.All().Any(g =>
+                g.Items.Count >= 8 && g.Items.All(i => dominated[i].Topic == topic))));
+        check("groups can have smaller groups inside them",
+            levels.All().Any(g => g.Children.Count > 0 && g.Children.All(c => c.Items.All(g.Items.Contains))));
         check("groups survive when two files are added",
             scenarios.All(s => Survival(s.Documents.Select(d => d.Vector).ToList()) > 0.8));
         check("every collection scores far above sorting by extension",

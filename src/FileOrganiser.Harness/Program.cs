@@ -34,14 +34,14 @@ try
         case "embed" when args.Length == 2:
             return EmbeddingTest.Report(args[1]);
 
-        case "measure" when args.Length >= 2 && args[1] is ("development" or "heldback" or "heldback2" or "heldback3"):
+        case "measure" when args.Length >= 2 && args[1] is ("development" or "heldback" or "heldback2" or "heldback3" or "heldback4"):
             return GroupingTest.Measure(args[1], args.Contains("--tree"));
 
         case var command when LibraryCommands.Names.Contains(command) && Plain(args).Count >= 2:
             return LibraryCommands.Run(Plain(args), Options(args, "--except"), Options(args, "--store").FirstOrDefault(),
                 Options(args, "--name").FirstOrDefault(), args.Contains("--also"), args.Contains("--counts"));
 
-        case "learn" when args.Length >= 2 && args[1] is ("development" or "heldback" or "heldback2" or "heldback3"):
+        case "learn" when args.Length >= 2 && args[1] is ("development" or "heldback" or "heldback2" or "heldback3" or "heldback4"):
             return LearningTest.Measure(args[1], args.Contains("--sweep"));
 
         case "speed" when args.Length == 1:
@@ -75,7 +75,7 @@ static int Usage()
           embed <folder>                     Embed the documents and show each one's nearest neighbour.
           measure <set> [--tree]  
                                              Score the proposed groups on documents with known answers.
-                                             Sets: development, heldback, heldback2, heldback3.
+                                             Sets: development, heldback, heldback2, heldback3, heldback4.
 
           The virtual tree. These remember your decisions in an index kept outside the
           folder; the folder itself is only read. All take --counts and --store <folder>.
@@ -89,6 +89,7 @@ static int Usage()
           rename <folder> <group> <new name>
           move-group <folder> <group> [<group>]  Move a group into another, or to the top.
           remove-group <folder> <group>          Remove a group. Its files stay in the index.
+          refresh <folder>                       Work the suggested groups out again.
           forget <folder>                        Delete the index of this folder.
 
           learn <set> [--sweep]              Score the learning: confirm a few files per topic, suggest the rest.

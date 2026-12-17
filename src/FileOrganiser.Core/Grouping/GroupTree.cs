@@ -26,7 +26,9 @@ public sealed record TreeGrouping(IReadOnlyList<TreeGroup> Groups, IReadOnlyList
 /// every collection. A tree does not have to choose. The clustering already yields a tree,
 /// but one that divides everything in two, again and again, down to single files. Most of
 /// those divisions mean nothing. A branch is shown as a group only when:
-/// - it is one of the groups of the best flat division, or
+/// - it is one of the groups of the best flat division (and, if it has several groups inside,
+///   its two halves are clearly related: the best flat division may be as crude as
+///   "invoices" and "everything else"), or
 /// - its files are clearly nearer to each other than to the branch it was divided from or,
 ///   for a branch that joins several flat groups, its two halves are clearly nearer to each
 ///   other than to that branch. (Averaging over all its files would not do: two unrelated
@@ -45,7 +47,10 @@ public static class GroupTree
     private const double MinContrast = 0.2;
 
     /// <summary>How much nearer two halves must be to each other than to the neighbouring branch.</summary>
-    private const double MinKinship = 0.1;
+    private const double MinKinship = 0.15;
+
+    /// <summary>The same, for a group of the flat division that has several groups inside it.</summary>
+    private const double MinKinshipOfFlat = 0.2;
 
     /// <summary>An only child holding at least this share of its parent adds a level but says nothing.</summary>
     private const double SameAsParent = 0.75;
@@ -92,9 +97,11 @@ public static class GroupTree
             var count = side.Items.Count;
             // A branch that is in no flat group, nor is one, joins several of them.
             var joinsFlatGroups = !withinFlat && !flat.Contains(side);
-            var real = count >= MinGroupSize && (flat.Contains(side)
-                || (joinsFlatGroups ? average > 0 && 1 - inside.Halves / average >= MinKinship
-                                    : Contrast(count, inside.Within, average)));
+            var kinship = average > 0 ? 1 - inside.Halves / average : 0;
+            var real = count >= MinGroupSize
+                && (flat.Contains(side) ? inside.Groups.Count < 2 || kinship >= MinKinshipOfFlat
+                    : joinsFlatGroups ? kinship >= MinKinship
+                    : Contrast(count, inside.Within, average));
             if (real)
                 groups.Add(new TreeGroup(side.Items.Order().ToList(), Simplified(count, inside.Groups)));
             else

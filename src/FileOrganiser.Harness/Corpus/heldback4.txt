@@ -1,0 +1,53 @@
+# Fourth set of synthetic documents, written and scored on 17 December 2026 to check the
+# rule against vague top-level groups. It has now been seen: a later change needs a new set.
+# One per line: topic | file name | text. Topics as in development.txt.
+bank|statement april.pdf|Account statement for April. Opening balance, salary credited on the fifteenth, direct debits for rent and gas, card purchases, interest earned and closing balance.
+bank|home loan approval.pdf|We are pleased to approve your mortgage. The variable rate, monthly repayment and establishment fee are set out below. Settlement is expected within thirty days.
+bank|credit card dispute.docx|I did not make the purchase of 129 dollars on the third. Please reverse the charge, cancel the card and send a replacement to my postal address.
+bank|savings plan.txt|Transfer 300 each payday to the saver account. Emergency fund first, three months of expenses, then extra repayments on the loan.
+bank|term deposit notice.pdf|Your term deposit matures on 9 June. Unless you instruct us otherwise the principal and interest will be reinvested at the current rate.
+bank|transfer receipt.pdf|Payment successful. Amount 450.00 from everyday account to J. Moreno. Reference: bond refund. Funds normally arrive within one business day.
+bank|fees change letter.pdf|From 1 July the monthly account fee will rise to six dollars. The fee is waived when at least two thousand dollars is deposited each month.
+chemistry|titration report.docx|A known volume of hydrochloric acid was titrated with sodium hydroxide using phenolphthalein. The end point was reached at 24.3 ml, giving a concentration of 0.12 molar.
+chemistry|periodic trends.md|Atomic radius falls across a period as nuclear charge grows and increases down a group as shells are added. Electronegativity runs the other way.
+chemistry|organic reactions.pdf|Alkenes undergo addition with bromine. Primary alcohols oxidise to aldehydes and then carboxylic acids. Esters form from an acid and an alcohol with a catalyst.
+chemistry|lab safety.pdf|Wear goggles and gloves. Always add acid to water, never the reverse. Use the fume cupboard for volatile solvents and label every flask.
+chemistry|equilibrium notes.txt|Raising the pressure shifts the balance towards fewer gas molecules. A catalyst speeds both directions equally and leaves the constant unchanged.
+chemistry|bonding lecture.pdf|Ionic compounds form lattices of charged ions, covalent molecules share pairs of electrons, and metals hold a sea of delocalised electrons.
+chemistry|crystal growing.docx|Dissolved copper sulfate in hot water until saturated, filtered it and hung a seed on cotton. After nine days the blue crystal measured two centimetres.
+law|will draft.docx|I revoke all former wills and appoint my sister as executor. I give my house to my children in equal shares and the residue of my estate to charity.
+law|employment contract.pdf|The employee shall give four weeks' notice. Confidential information must not be disclosed during or after employment. This agreement is governed by state law.
+law|court hearing letter.pdf|The matter is listed for hearing before the magistrate at 10 am. You may be represented by a solicitor. Failure to appear may result in orders being made in your absence.
+law|negligence summary.md|A plaintiff must show a duty of care, a breach of that duty, and damage caused by the breach that was reasonably foreseeable.
+law|power of attorney.pdf|I appoint my attorney to make financial decisions on my behalf if I lose capacity. The document must be signed before an authorised witness.
+law|case notes trespass.docx|The appellant argued that the licence to enter had not been withdrawn. The court dismissed the appeal and held that the notice on the gate was sufficient.
+law|consumer rights.txt|Goods must be of acceptable quality and match their description. For a major failure the buyer may choose a refund or a replacement.
+history|roman roads.pdf|Legions built straight paved roads to move troops and grain. Milestones gave the distance to the nearest town, and many modern highways follow the same line.
+history|gold rush essay.docx|Within a year of the first find, tens of thousands had sailed for the diggings. Licence fees caused anger that ended in the rebellion at the stockade.
+history|medieval guilds.md|Masters controlled who could trade in the town. An apprentice served seven years, then travelled as a journeyman before presenting a masterpiece.
+history|trench diary.docx|Transcribed from my great-grandfather's notebook, 1916. Rain for six days. Shelling at dawn. Two of the battalion sent back to the field hospital.
+history|silk route.pdf|Caravans carried silk, spices and paper between China and the Mediterranean. Ideas, religions and plague travelled with the merchants.
+history|industrial revolution.txt|Steam engines freed mills from rivers. Families left villages for crowded factory towns, and reformers pressed parliament to limit working hours for children.
+history|treaty timeline.docx|1648 peace signed after thirty years of war. 1713 succession settled. 1815 the congress redraws the borders after the emperor's defeat.
+baby|feeding log.txt|2 am 110 ml, 5.30 am 90 ml, 9 am 120 ml. Unsettled after the evening bottle, burped twice, slept four hours in a row for the first time.
+baby|sleep tips.pdf|Place your newborn on the back in a clear cot. A regular bath, a feed and a quiet song help an infant learn that it is night.
+baby|nursery list.docx|Cot mattress, fitted sheets, change table, nappies in two sizes, wraps, baby monitor, and a rocking chair if the cousins still have theirs.
+baby|first foods.md|Start solids at around six months with iron-rich puree. Offer one new food at a time, let her make a mess, and avoid honey until she is one.
+baby|clinic visit.pdf|Six week check. Weight 4.9 kg, length and head circumference on the fiftieth percentile. Smiling, good neck control. Next immunisation at four months.
+baby|daycare enrolment.pdf|Enrolment form for the babies' room. List who may collect your child, usual nap times, bottle instructions and comforters.
+baby|milestones.docx|Rolled over on Tuesday, laughed at the cat, first tooth coming through. Babbling at breakfast. Crawling backwards by the end of the month.
+photo/shooting|exposure basics.pdf|Aperture, shutter speed and sensitivity together set the exposure. A wide aperture blurs the background; a slow shutter blurs movement.
+photo/shooting|sunset settings.txt|Tripod, f/11, ISO 100, bracket three frames. Arrive forty minutes early, focus on the rocks in front and use the two-second timer.
+photo/shooting|portrait session.docx|Use the 85 mm lens by the north window with a white reflector below. Focus on the nearer eye and keep her talking so the smile is natural.
+photo/shooting|macro lens review.md|Sharp from edge to edge at life size. Autofocus hunts in dim light, so switch to manual and rock the camera gently until the insect's eye is crisp.
+photo/shooting|bird hide shoot.docx|Handheld at 1/2000 second with the 400 mm, continuous focus and burst mode. Best frames came when the heron turned into the light.
+photo/shooting|night sky shots.txt|Widest aperture, twenty seconds at ISO 3200, focus on a bright star with live view. Longer than that and the stars become trails.
+photo/editing|raw workflow.docx|Import, rate and delete, then correct white balance and lens distortion. Recover the highlights, lift the shadows a little and export a copy for the web.
+photo/editing|retouching notes.md|Work on a new layer. Use the healing brush for spots, lower the opacity, and never smooth the skin until the pores disappear.
+photo/editing|colour profile help.pdf|Calibrate the monitor monthly. Edit in a wide colour space and convert to sRGB on export, or the greens will look dull on other screens.
+photo/editing|black and white conversion.txt|Do not simply desaturate. Mix the channels so that the sky darkens and the skin stays light, then add grain and a gentle curve.
+photo/editing|catalogue backup.docx|The catalogue file and the original images are copied to both external drives each Sunday. Keywords are stored in the files as well.
+photo/editing|print sharpening.pdf|Resize to the final print dimensions first, then sharpen for the paper. Matte paper needs more than gloss. Soft-proof before sending to the lab.
+-|joke collection.txt|Why did the scarecrow win a prize? He was outstanding in his field. Save the one about the penguin for Saturday.
+-|lost umbrella.docx|Left on the number 12 tram on Friday, black with a wooden handle. Sentimental value. Please ring the depot for me.
+-|puzzle rules.pdf|Each row, column and box must contain the digits one to nine once only. Start with the row that has the most numbers filled in.

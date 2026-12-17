@@ -59,6 +59,10 @@ public sealed class ConfirmedGroup
     public int? Parent { get; set; }
 }
 
+/// <summary>A suggested group as it was first shown, so that it stays put while the user works.</summary>
+/// <param name="Loose">File numbers in the group itself, not in groups inside it.</param>
+public sealed record StoredSuggestion(string Number, string Name, List<int> Loose, List<StoredSuggestion> Children);
+
 /// <summary>
 /// Everything remembered about one root folder between runs: its files, and the tree the
 /// user has confirmed. It holds file names and data derived from file contents, so it is
@@ -81,6 +85,12 @@ public sealed class FileIndex
 
     /// <summary>Suggested groups the user turned down, as lists of file numbers.</summary>
     public List<List<int>> RejectedSets { get; init; } = [];
+
+    /// <summary>
+    /// The new groups last worked out, or null when they must be worked out again. Working
+    /// them out after every decision would rename and rearrange the ones still to be judged.
+    /// </summary>
+    public List<StoredSuggestion>? Suggestions { get; set; }
 
     public int NextFile { get; set; } = 1;
     public int NextGroup { get; set; } = 1;

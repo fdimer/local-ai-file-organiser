@@ -28,6 +28,7 @@ public sealed class IndexUpdater(IAnalyser analyser, string reader)
         if (!scan.Scanned)
             return new UpdateReport(scan.Refusal, 0, 0, 0, 0, 0, []);
 
+        index.Suggestions = null;
         var readAll = index.Reader != reader;
         if (readAll)
         {
