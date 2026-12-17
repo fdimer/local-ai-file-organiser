@@ -37,6 +37,13 @@ try
         case "measure" when args.Length >= 2 && args[1] is ("development" or "heldback" or "heldback2" or "heldback3"):
             return GroupingTest.Measure(args[1], args.Contains("--tree"));
 
+        case var command when LibraryCommands.Names.Contains(command) && Plain(args).Count >= 2:
+            return LibraryCommands.Run(Plain(args), Options(args, "--except"), Options(args, "--store").FirstOrDefault(),
+                Options(args, "--name").FirstOrDefault(), args.Contains("--also"), args.Contains("--counts"));
+
+        case "learn" when args.Length >= 2 && args[1] is ("development" or "heldback" or "heldback2" or "heldback3"):
+            return LearningTest.Measure(args[1], args.Contains("--sweep"));
+
         case "speed" when args.Length == 1:
             return EmbeddingTest.Speed();
 
@@ -47,7 +54,7 @@ try
             return Usage();
     }
 }
-catch (IOException e)
+catch (Exception e) when (e is IOException or InvalidDataException or InvalidOperationException)
 {
     Console.Error.WriteLine(e.Message);
     return 1;
@@ -69,10 +76,38 @@ static int Usage()
           measure <set> [--tree]  
                                              Score the proposed groups on documents with known answers.
                                              Sets: development, heldback, heldback2, heldback3.
+
+          The virtual tree. These remember your decisions in an index kept outside the
+          folder; the folder itself is only read. All take --counts and --store <folder>.
+          index <folder> [--except <path>]...    Read new and changed files, and show the tree.
+          tree <folder>                          Show the tree without looking at the files.
+          accept <folder> <S1> [--name <name>]   Confirm a suggested group.
+          accept <folder> <group or file>        Confirm the files suggested for a group, or one file.
+          reject <folder> <S1 or file>           Turn a suggestion down.
+          place <folder> <file> <group> [--also] Put a file in a group, such as Medical/Heart.
+                                                 --also keeps it where it is as well.
+          rename <folder> <group> <new name>
+          move-group <folder> <group> [<group>]  Move a group into another, or to the top.
+          remove-group <folder> <group>          Remove a group. Its files stay in the index.
+          forget <folder>                        Delete the index of this folder.
+
+          learn <set> [--sweep]              Score the learning: confirm a few files per topic, suggest the rest.
           speed                              Time the embedding model on this computer.
           selftest <new folder>              Create a synthetic folder and check the scanner against it.
         """);
     return 2;
+}
+
+// The arguments that are not options or the values of options.
+static List<string> Plain(string[] args)
+{
+    var plain = new List<string>();
+    for (var i = 0; i < args.Length; i++)
+    {
+        if (args[i] is "--except" or "--store" or "--name") i++;
+        else if (!args[i].StartsWith("--")) plain.Add(args[i]);
+    }
+    return plain;
 }
 
 static List<string> Options(string[] args, string name)
@@ -94,8 +129,10 @@ static int Scan(string folder, List<string> exceptions, bool listFiles)
     }
 
     Console.WriteLine($"Root: {result.Root}");
+    if (result.RootProject is not null)
+        Console.WriteLine($"This folder is itself a {result.RootProject}, so only the documents in it are listed.");
     Console.WriteLine($"Files in scope: {result.Files.Count}   Existing folders: {result.Folders.Count}   " +
-                      $"Kept whole: {result.WholeFolders.Count}   Left out: {result.Skipped.Count}");
+                      $"Projects: {result.WholeFolders.Count}   Left out: {result.Skipped.Count}");
 
     var signals = result.Files.ToDictionary(
         f => f,
@@ -107,7 +144,7 @@ static int Scan(string folder, List<string> exceptions, bool listFiles)
 
     if (result.WholeFolders.Count > 0)
     {
-        Console.WriteLine("\nKept whole (moved as a unit or left alone)");
+        Console.WriteLine("\nProjects (each one item; the documents inside are listed too)");
         foreach (var whole in result.WholeFolders)
             Console.WriteLine($"  {whole.RelativePath,-28} {whole.Reason}, {whole.FileCount} files");
     }

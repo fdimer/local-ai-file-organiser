@@ -6,7 +6,7 @@ Written 10 December 2026 for the Claude Code session that will build this projec
 
 - **The build started on 10 December 2026**, after the decisions below were settled with the owner.
 - **Built so far: stage 1 (scan), stage 2 (extract text), stage 3 (embed), the first half of stage 4 (group and name) and the analyser interface.** Nothing moves files yet.
-  - The scanner lists the files under a root, keeps dependent folders whole, honours the user's exceptions, refuses system folders and drive roots, and leaves out links, hidden items and cloud-only files.
+  - The scanner lists the files under a root, shows each project as one item and lists the documents in it, honours the user's exceptions, refuses system folders and drive roots, and leaves out links, hidden items and cloud-only files.
   - Text is read from plain text and Markdown, Word (.docx) and PDF, up to 100,000 characters per file. A PDF with no text is reported as a probable scan. Damaged or protected files are reported and skipped.
   - The cheap analysers report extension, kind, name words, a year in the name, and the existing folder. The text analyser reports the text and the "scanned" property.
   - Text is embedded with bge-small-en-v1.5 into a vector of 384 numbers, on the CPU. The model reads 512 tokens at once, so longer text is split into pieces and the vectors averaged; at most 8 pieces per file, spread evenly from start to end.
@@ -49,16 +49,31 @@ Written 10 December 2026 for the Claude Code session that will build this projec
   - After that score, a self-test showed unrelated topics being joined under umbrella groups; the rule for related halves was added to stop it. Found on this set did not change; real became 0.70, 0.67 and 1.00. That rule has not been tested on unseen documents.
   - The synthetic documents are one to three sentences long, so their vectors are weak evidence. Further tuning on them is unlikely to help. Better evidence: longer documents, and the user's own corrections.
   - Known gaps: whether two extra files disturb the tree is not measured, and confirmed groups are not yet kept fixed (that needs the stored index).
+- **The stored index, the confirmed tree and the learning are built (17 December 2026)**, in `Library`. Files on disk are still only read.
+  - **Index:** one JSON file per root folder, in `%LOCALAPPDATA%\LocalAiFileOrganiser`. It holds file names, vectors, up to 300 frequent words per file (for naming groups) and the user's tree, but not the text. It is never kept inside the organised folder, which may be synchronised to a cloud service. It is not encrypted. Saving swaps in a new file and keeps the previous one as `.bak`; a damaged index is reported, never replaced.
+  - **Updating** reads only new and changed files. A moved or renamed file is recognised by its contents (files without a text reader: by size and time of change) and keeps its place. Files that vanish are remembered. Projects appear as one item.
+  - **Tree:** only the user's decisions change confirmed groups. A file can be in several. Turned-down suggestions are remembered.
+  - **Learning** (`Learner`): nearest neighbours over the confirmed files, working down the tree. It says nothing when two groups fit about equally, when the file is hardly nearer to the group than to files in general, or when it is nearest to a file the user rejected from that group.
+  - Scores (`learn <set>`), 5 files confirmed per topic. Right: the share of suggestions that were right. Placed: the share of files on confirmed topics given their group.
+
+    | Set | All topics confirmed: right, placed | One topic confirmed: right, placed | By extension, one topic: right |
+    | --- | --- | --- | --- |
+    | Development | 1.00, 0.79 | 0.99, 0.83 | 0.08 |
+    | Held back | 1.00, 0.64 | 0.91, 0.72 | 0.06 |
+    | Held back 2 | 1.00, 0.54 | 0.97, 0.54 | 0.05 |
+    | Held back 3 | 0.92, 0.41 | 0.75, 0.48 | 0.04 |
+
+  - How far to trust these: the limit on distance to files in general was chosen on the first three sets, so only held back 3 tests it, and that set had already been scored with earlier versions. A first version, tested only with every topic confirmed, looked excellent but was right 39% of the time with one topic confirmed; always test early use.
+  - Known gaps: no undo of tree edits beyond the `.bak` file; two files that swap names keep each other's places; two copies of the program must not be open on one index; a rejected group comes back if over half its files change.
 - **Trying it on real files:** `dotnet run -c Release --project src/FileOrganiser.Harness -- suggest "<folder>"` prints the tree of groups it would propose, the files in each, and everything left out with the reason. It reads only. `--except <path>` leaves something out; `--counts` prints numbers with no file names, folder names or words from the files. Use a copy of the files, as the safety rules say. The owner runs this outside the Claude session, because anything Claude reads leaves the computer.
 - **Seen with `suggest` on 19 of the development documents:** one of the two groups mixed music, physics and games, so small collections with many topics can be merged too coarsely.
-- **Next: the second half of stage 4 (learn from decisions):** fit a nearest-neighbour classifier on accepted and rejected suggestions. Files without text are not grouped yet; they are to be sorted by kind, name and date. Existing folder names are not yet used as evidence or as group names.
-- **Not yet built, needed before real use:** storing each file's vector so that later runs only process new or changed files.
+- **Next: the window with the virtual tree.** Files without text are listed but not grouped yet; they are to be sorted by kind, name and date. Existing folder names are not yet used as evidence or as group names.
 - **Dependencies so far:** PdfEngine, the owner's own PDF library, as the `engine` git submodule. It brings `bblanchon.PDFium.Win32`, `.Linux` and `.macOS` and `StbImageSharp` from NuGet. `Microsoft.ML.OnnxRuntime` runs the model and `Microsoft.ML.Tokenizers` splits text into tokens. None is meant to use the network at run time; the test with the network disabled is still to be done. ONNX Runtime's Windows builds emit diagnostic events to Windows by default, and `TextEmbedder` switches that off. Clone with `git clone --recurse-submodules`.
 - **Model files** are not in git. Put both in `models/bge-small-en-v1.5/`, from https://huggingface.co/BAAI/bge-small-en-v1.5 (MIT licence, revision `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a`):
   - `onnx/model.onnx`, saved as `model.onnx`: 133,093,490 bytes, SHA-256 `828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35`
   - `vocab.txt`: 231,508 bytes, SHA-256 `07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3`
 - The solution targets .NET 10.
-- To check the build: `dotnet run --project src/FileOrganiser.Harness -- selftest testdata/<new name>`. It builds a synthetic folder, including real PDF and Word files, and runs 61 checks against it. `testdata/` is not committed.
+- To check the build: `dotnet run --project src/FileOrganiser.Harness -- selftest testdata/<new name>`. It builds a synthetic folder, including real PDF and Word files, and runs 93 checks against it. `testdata/` is not committed.
 
 ## The idea
 
@@ -112,9 +127,11 @@ Proposed by the owner after trying `suggest` on real files, and agreed. **Where 
 - Groups the user has confirmed stay fixed. New files are fitted around them, and changes to confirmed groups are only ever proposed.
 - The tree can have several levels, and one file can appear in more than one place. "One level per run" and re-running on a category folder are no longer needed.
 - **Applying the tree to the real folders is an optional later step.** The safety rules on approval, dry run and undo apply to it in full.
-- The app still works only on folders the user chooses, not the whole computer, and the system folder rules stay. Folders whose files depend on each other appear as one item.
+- The app still works only on folders the user chooses, not the whole computer, and the system folder rules stay.
+- **All files below the chosen folder are used as one flat collection**, however deep. Existing folders do not influence the groups.
+- **Projects** (git repositories, code projects, websites) appear as one item, and the PDF, Word, text, Markdown and LaTeX files inside them are also grouped like any others, because nothing is moved. Program files, tables and logs in projects are left out, as are folders of downloaded or generated material (`node_modules`, `bin`, `obj`, anything starting with a dot; the full list is in `WholeFolderRules`). A project may be the chosen folder; then only its documents are listed. If the tree is ever applied to the real folders, files inside projects must not be moved.
 - Consequences to handle: the tree is visible only inside the app; files moved, renamed or deleted elsewhere must be found again; the index holds file names and data derived from file contents, so it is private and stays on this computer.
-- Order of work: (1) group into a tree with several levels (done), (2) the stored index and learning, with confirmed groups kept fixed when files are added, (3) the window with the tree.
+- Order of work: (1) group into a tree with several levels (done), (2) the stored index and learning, with confirmed groups kept fixed when files are added (done), (3) the window with the tree.
 
 ## Decisions settled (10 December 2026)
 
@@ -174,6 +191,6 @@ A later product could keep the same model files and call them from another langu
 | --- | --- |
 | `HANDOVER.md` | This document |
 | `docs/study-guide.md` | The concepts behind the design, with a glossary and the open decisions |
-| `src/FileOrganiser.Core` | The library: `Scanning` (stage 1), `Extraction` (stage 2), `Embedding` (stage 3), `Grouping` (stage 4) and `Analysis` (the analyser interface and analysers). No window. |
+| `src/FileOrganiser.Core` | The library: `Scanning` (stage 1), `Extraction` (stage 2), `Embedding` (stage 3), `Grouping` (stage 4), `Library` (the stored index, the confirmed tree and the learning) and `Analysis` (the analyser interface and analysers). No window. |
 | `engine` | PdfEngine, as a git submodule |
-| `src/FileOrganiser.Harness` | Console program: `scan`, `text`, `suggest`, `embed`, `measure`, `speed`, `make-test-folder`, `selftest` |
+| `src/FileOrganiser.Harness` | Console program: `scan`, `text`, `suggest`, `index` and the other tree commands, `embed`, `measure`, `learn`, `speed`, `make-test-folder`, `selftest` |

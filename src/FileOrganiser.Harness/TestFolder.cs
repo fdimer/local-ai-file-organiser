@@ -12,9 +12,9 @@ namespace FileOrganiser.Harness;
 public static class TestFolder
 {
     /// <summary>Number of files the scanner should list for a freshly made folder.</summary>
-    public const int ExpectedFiles = 37;
+    public const int ExpectedFiles = 39;
 
-    /// <summary>Number of folders that must stay whole.</summary>
+    /// <summary>Number of projects.</summary>
     public const int ExpectedWholeFolders = 3;
 
     /// <summary>Number of hidden items the scanner should leave out.</summary>
@@ -125,7 +125,7 @@ public static class TestFolder
         Text(@"Work\Invoices\invoice-2025-02.txt", "tax");
         Directory.CreateDirectory(Path.Combine(root, "Empty folder"));
 
-        // Folders that must stay whole.
+        // Projects. Of these files, only README.md and the design notes are documents.
         Stub(@"my-website\index.html");
         Stub(@"my-website\style.css");
         Stub(@"my-website\img\logo.png");
@@ -134,6 +134,11 @@ public static class TestFolder
         Stub(@"tool-repo\src\main.py");
         Stub(@"CodeProject\App.csproj");
         Stub(@"CodeProject\Program.cs");
+
+        Docx(@"CodeProject\docs\design notes.docx", "physics");
+        Stub(@"CodeProject\requirements.txt");
+        Stub(@"CodeProject\node_modules\library\README.md");
+        Stub(@"CodeProject\bin\Release\notice.txt");
 
         // A hidden file, which the scanner must leave out.
         Stub("hidden-settings.ini");

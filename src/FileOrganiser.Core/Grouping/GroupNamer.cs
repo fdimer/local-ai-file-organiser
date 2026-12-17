@@ -30,6 +30,15 @@ public static partial class GroupNamer
         IReadOnlyList<string> texts,
         IReadOnlyList<float[]> vectors,
         Func<string, float[]?> embed,
+        int words = 2) =>
+        Name(groups, texts.Select(t => (IReadOnlyCollection<string>)WordsOf(t, int.MaxValue)).ToList(), vectors, embed, words);
+
+    /// <param name="perText">The different words of each file, from <see cref="WordsOf"/>.</param>
+    public static IReadOnlyList<string> Name(
+        IReadOnlyList<IReadOnlyList<int>> groups,
+        IReadOnlyList<IReadOnlyCollection<string>> perText,
+        IReadOnlyList<float[]> vectors,
+        Func<string, float[]?> embed,
         int words = 2)
     {
         var centres = groups.Select(g => Centre(g, vectors)).ToList();
@@ -46,7 +55,6 @@ public static partial class GroupNamer
             return centres.Count == 1 ? own : own - centres.Average(c => TextEmbedder.Similarity(vector, c));
         }
 
-        var perText = texts.Select(WordsOf).ToList();
         var overall = new Dictionary<string, int>();
         foreach (var word in perText.SelectMany(w => w))
             overall[word] = overall.GetValueOrDefault(word) + 1;
@@ -61,7 +69,7 @@ public static partial class GroupNamer
 
             var ranked = counts
                 .Where(c => c.Value >= 2)
-                .OrderByDescending(c => c.Value * Math.Log((texts.Count + 1.0) / overall[c.Key]))
+                .OrderByDescending(c => c.Value * Math.Log((perText.Count + 1.0) / overall[c.Key]))
                 .ThenBy(c => c.Key, StringComparer.Ordinal)
                 .Select(c => c.Key)
                 .Take(Candidates)
@@ -96,11 +104,16 @@ public static partial class GroupNamer
         return centre;
     }
 
-    private static HashSet<string> WordsOf(string text) =>
+    /// <summary>The different words of a text that could be part of a name, most frequent first.</summary>
+    public static IReadOnlyList<string> WordsOf(string text, int most) =>
         WordPattern().Matches(text)
             .Select(m => m.Value.ToLowerInvariant())
             .Where(w => w.Length >= 3 && !CommonWords.Contains(w))
-            .ToHashSet();
+            .GroupBy(w => w)
+            .OrderByDescending(g => g.Count())
+            .Take(most)
+            .Select(g => g.Key)
+            .ToList();
 
     [GeneratedRegex(@"\p{L}+")]
     private static partial Regex WordPattern();

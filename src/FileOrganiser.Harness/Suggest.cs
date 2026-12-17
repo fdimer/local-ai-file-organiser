@@ -76,6 +76,8 @@ public static class Suggest
         Console.WriteLine("Suggestions only. Nothing has been moved or changed.\n");
         if (!countsOnly)
             Console.WriteLine($"Root: {scan.Root}");
+        if (scan.RootProject is not null)
+            Console.WriteLine($"This folder is itself a {scan.RootProject}, so only the documents in it are listed.");
         Console.WriteLine($"Files: {scan.Files.Count}   With readable text: {documents.Count}   " +
                           $"Time: {timer.Elapsed.TotalSeconds:0} s");
 
@@ -97,7 +99,7 @@ public static class Suggest
                 _ => "Not grouped: no usable text",
             }, group.Select(u => u.File.RelativePath));
 
-        Section("Folders kept whole", scan.WholeFolders.Select(w => $"{w.RelativePath}  ({w.Reason})"));
+        Section("Projects, each one item", scan.WholeFolders.Select(w => $"{w.RelativePath}  ({w.Reason})"));
         foreach (var group in scan.Skipped.GroupBy(s => s.Reason))
             Section($"Left out: {group.Key}", group.Select(s => s.RelativePath));
         return 0;

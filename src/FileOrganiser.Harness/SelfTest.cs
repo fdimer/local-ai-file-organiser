@@ -26,10 +26,11 @@ public static class SelfTest
         var result = Scanner.Scan(new ScanOptions(root));
         Check("the test folder is scanned", result.Scanned);
         Check($"{TestFolder.ExpectedFiles} files are in scope", result.Files.Count == TestFolder.ExpectedFiles);
-        Check($"{TestFolder.ExpectedWholeFolders} folders are kept whole",
+        Check($"{TestFolder.ExpectedWholeFolders} projects are recognised",
             result.WholeFolders.Count == TestFolder.ExpectedWholeFolders);
-        Check("no file inside a whole folder is listed",
-            !result.Files.Any(f => result.WholeFolders.Any(w => PathText.SameOrInside(f.FullPath, w.FullPath))));
+        Check("only the documents inside projects are listed",
+            result.Files.Where(f => result.WholeFolders.Any(w => PathText.SameOrInside(f.FullPath, w.FullPath)))
+                .Select(f => f.RelativePath).SequenceEqual([@"CodeProject\docs\design notes.docx", @"tool-repo\README.md"]));
         Check("the git repository is recognised",
             result.WholeFolders.Any(w => w.RelativePath == "tool-repo" && w.Reason == "git repository" && w.FileCount == 3));
         Check("the hidden file is left out",
@@ -49,8 +50,8 @@ public static class SelfTest
             !Scanner.Scan(new ScanOptions(Environment.GetFolderPath(Environment.SpecialFolder.Windows))).Scanned);
         Check("the user profile is refused",
             !Scanner.Scan(new ScanOptions(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))).Scanned);
-        Check("a git repository as the root is refused",
-            !Scanner.Scan(new ScanOptions(Path.Combine(root, "tool-repo"))).Scanned);
+        Check("a project can be the root, and only its documents are listed",
+            Scanner.Scan(new ScanOptions(Path.Combine(root, "tool-repo"))) is { Scanned: true, RootProject: "git repository", Files: [{ RelativePath: "README.md" }] });
         Check("a folder that does not exist is refused",
             !Scanner.Scan(new ScanOptions(Path.Combine(root, "nowhere"))).Scanned);
 
@@ -94,6 +95,7 @@ public static class SelfTest
 
         EmbeddingTest.Check(Check, result);
         GroupingTest.Check(Check);
+        LibraryTest.Check(Check, root + "-library");
 
         var full = Captured(() => Suggest.Run(root, [], countsOnly: false));
         Check("suggestions account for every file in scope",

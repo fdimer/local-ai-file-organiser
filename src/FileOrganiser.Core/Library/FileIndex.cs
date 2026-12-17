@@ -1,0 +1,127 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace FileOrganiser.Core.Library;
+
+/// <summary>Whether a file in the index could be found the last time its folder was scanned.</summary>
+public enum Presence
+{
+    Here,
+
+    /// <summary>Stored in the cloud only. What was learned from it earlier is still used.</summary>
+    CloudOnly,
+
+    /// <summary>Left out on purpose: excluded by the user, hidden, or now a program file in a project.</summary>
+    LeftOut,
+
+    /// <summary>Not found. Its place in the tree is remembered in case it comes back.</summary>
+    Missing,
+}
+
+/// <summary>One file, or one project folder, as the index remembers it.</summary>
+public sealed class IndexedFile
+{
+    public required int Id { get; init; }
+
+    /// <summary>Relative to the root.</summary>
+    public required string Path { get; set; }
+
+    public bool IsFolder { get; init; }
+    public long Size { get; set; }
+    public DateTime ModifiedUtc { get; set; }
+
+    /// <summary>SHA-256 of the contents, for files whose text can be read. Recognises a moved file.</summary>
+    public string? Hash { get; set; }
+
+    /// <summary>The outcome of reading the text: extracted, no text, unsupported or failed.</summary>
+    public string Status { get; set; } = "";
+
+    [JsonConverter(typeof(VectorConverter))]
+    public float[]? Vector { get; set; }
+
+    /// <summary>The file's most frequent words, used only to suggest names for groups.</summary>
+    public IReadOnlyList<string> Words { get; set; } = [];
+
+    public Presence Presence { get; set; }
+
+    /// <summary>The groups the user has confirmed this file in. It may be in several.</summary>
+    public SortedSet<int> Groups { get; init; } = [];
+
+    /// <summary>Groups the user has said this file does not belong in.</summary>
+    public SortedSet<int> NotGroups { get; init; } = [];
+}
+
+/// <summary>A group the user has confirmed. Only the user changes it.</summary>
+public sealed class ConfirmedGroup
+{
+    public required int Id { get; init; }
+    public required string Name { get; set; }
+    public int? Parent { get; set; }
+}
+
+/// <summary>
+/// Everything remembered about one root folder between runs: its files, and the tree the
+/// user has confirmed. It holds file names and data derived from file contents, so it is
+/// private: it stays on this computer and is never kept inside the organised folder, which
+/// may itself be synchronised to a cloud service.
+/// </summary>
+public sealed class FileIndex
+{
+    public const int CurrentVersion = 1;
+
+    public int Version { get; init; } = CurrentVersion;
+    public required string Root { get; init; }
+
+    /// <summary>Which model and reader made the vectors. When it changes, all files are read again.</summary>
+    public string Reader { get; set; } = "";
+
+    public List<string> Exceptions { get; init; } = [];
+    public List<IndexedFile> Files { get; init; } = [];
+    public List<ConfirmedGroup> Groups { get; init; } = [];
+
+    /// <summary>Suggested groups the user turned down, as lists of file numbers.</summary>
+    public List<List<int>> RejectedSets { get; init; } = [];
+
+    public int NextFile { get; set; } = 1;
+    public int NextGroup { get; set; } = 1;
+
+    public IEnumerable<ConfirmedGroup> ChildrenOf(int? parent) =>
+        Groups.Where(g => g.Parent == parent).OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase);
+
+    /// <summary>The group and every group beneath it.</summary>
+    public HashSet<int> Within(int group)
+    {
+        var found = new HashSet<int> { group };
+        var pending = new Queue<int>(found);
+        while (pending.TryDequeue(out var next))
+            foreach (var child in Groups.Where(g => g.Parent == next))
+                if (found.Add(child.Id))
+                    pending.Enqueue(child.Id);
+        return found;
+    }
+}
+
+/// <summary>Writes a vector as the base64 text of its bytes: a quarter of the size of written-out numbers.</summary>
+internal sealed class VectorConverter : JsonConverter<float[]?>
+{
+    public override float[]? Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options)
+    {
+        if (reader.TokenType == JsonTokenType.Null) return null;
+        var bytes = reader.GetBytesFromBase64();
+        var values = new float[bytes.Length / sizeof(float)];
+        Buffer.BlockCopy(bytes, 0, values, 0, values.Length * sizeof(float));
+        return values;
+    }
+
+    public override void Write(Utf8JsonWriter writer, float[]? value, JsonSerializerOptions options)
+    {
+        if (value is null)
+        {
+            writer.WriteNullValue();
+            return;
+        }
+        var bytes = new byte[value.Length * sizeof(float)];
+        Buffer.BlockCopy(value, 0, bytes, 0, bytes.Length);
+        writer.WriteBase64StringValue(bytes);
+    }
+}

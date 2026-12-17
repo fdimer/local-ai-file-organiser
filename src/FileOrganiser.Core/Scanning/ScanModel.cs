@@ -25,7 +25,8 @@ public sealed record FileEntry(
 
 /// <summary>
 /// A folder whose files depend on each other (a git repository, a code project, a website).
-/// It is moved whole or left alone; the files inside are never listed or moved one by one.
+/// It is one item, to be moved whole if at all. The documents inside are also listed as
+/// files, so that they can be found by topic, but its other files are not.
 /// </summary>
 public sealed record WholeFolder(
     string FullPath,
@@ -46,6 +47,9 @@ public sealed record ScanResult(
     IReadOnlyList<WholeFolder> WholeFolders,
     IReadOnlyList<SkippedItem> Skipped)
 {
+    /// <summary>What kind of project the root itself is, or null. Only its documents are listed.</summary>
+    public string? RootProject { get; init; }
+
     /// <summary>True when the root was acceptable and was scanned.</summary>
     public bool Scanned => Refusal is null;
 

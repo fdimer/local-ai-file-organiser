@@ -143,6 +143,7 @@ public static class EmbeddingTest
         Console.WriteLine($"Full piece ({embedder.Tokenise(text).Count} tokens): median {times[10]:0} ms, slowest {times[^1]:0} ms, " +
                           $"{Environment.ProcessorCount} logical processors");
         GroupingTest.Speed();
+        LearningTest.Speed();
         return 0;
     }
 }

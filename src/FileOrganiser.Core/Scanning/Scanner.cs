@@ -7,6 +7,8 @@ namespace FileOrganiser.Core.Scanning;
 /// </summary>
 public static class Scanner
 {
+    public const string InCloud = "stored in the cloud, not on this computer";
+
     // Files kept in the cloud and not downloaded. Opening one would fetch it over
     // the network, which this program must never cause.
     private const FileAttributes RecallOnOpen = (FileAttributes)0x00040000;
@@ -21,10 +23,7 @@ public static class Scanner
 
         var root = PathText.Normalise(options.Root);
 
-        var rootWhole = WholeFolderRules.Detect(root);
-        if (rootWhole is not null)
-            return ScanResult.Refused(root,
-                $"The folder is itself a {rootWhole}. Its files depend on each other, so it is not dismantled.");
+        var rootProject = WholeFolderRules.Detect(root);
 
         var exceptions = options.Exceptions
             .Where(e => !string.IsNullOrWhiteSpace(e))
@@ -36,12 +35,14 @@ public static class Scanner
         var whole = new List<WholeFolder>();
         var skipped = new List<SkippedItem>();
 
-        var pending = new Stack<string>();
-        pending.Push(root);
+        // Each folder still to read, whether it is part of a project, and whether that
+        // project is listed as an item. The root never is: it is what the user chose.
+        var pending = new Stack<(string Folder, bool InProject, bool InItem)>();
+        pending.Push((root, rootProject is not null, false));
 
         while (pending.Count > 0)
         {
-            var folder = pending.Pop();
+            var (folder, inProject, inItem) = pending.Pop();
             List<FileSystemInfo> entries;
             try
             {
@@ -57,6 +58,12 @@ public static class Scanner
             {
                 var relative = Relative(root, entry.FullName);
                 var attributes = entry.Attributes;
+
+                // Not reported as left out: a project can hold many thousands of these.
+                if (inProject && (entry is DirectoryInfo
+                        ? WholeFolderRules.IsGenerated(entry.Name)
+                        : !WholeFolderRules.ListsInside(entry.Name)))
+                    continue;
 
                 if ((attributes & FileAttributes.ReparsePoint) != 0)
                 {
@@ -76,23 +83,25 @@ public static class Scanner
 
                 if (entry is DirectoryInfo directory)
                 {
-                    var reason = WholeFolderRules.Detect(directory.FullName);
+                    // A project within an item is part of that item.
+                    var reason = inItem ? null : WholeFolderRules.Detect(directory.FullName);
                     if (reason is not null)
                     {
                         var (count, size) = Measure(directory);
                         whole.Add(new WholeFolder(directory.FullName, relative, reason, count, size));
+                        pending.Push((directory.FullName, true, true));
                     }
                     else
                     {
-                        folders.Add(relative);
-                        pending.Push(directory.FullName);
+                        if (!inProject) folders.Add(relative);
+                        pending.Push((directory.FullName, inProject, inItem));
                     }
                 }
                 else if (entry is FileInfo file)
                 {
                     if ((attributes & CloudOnly) != 0)
                     {
-                        skipped.Add(new SkippedItem(relative, "stored in the cloud, not on this computer"));
+                        skipped.Add(new SkippedItem(relative, InCloud));
                         continue;
                     }
                     files.Add(new FileEntry(
@@ -112,7 +121,10 @@ public static class Scanner
             files.OrderBy(f => f.RelativePath, StringComparer.OrdinalIgnoreCase).ToList(),
             folders.Order(StringComparer.OrdinalIgnoreCase).ToList(),
             whole.OrderBy(w => w.RelativePath, StringComparer.OrdinalIgnoreCase).ToList(),
-            skipped.OrderBy(s => s.RelativePath, StringComparer.OrdinalIgnoreCase).ToList());
+            skipped.OrderBy(s => s.RelativePath, StringComparer.OrdinalIgnoreCase).ToList())
+        {
+            RootProject = rootProject,
+        };
     }
 
     private static string Relative(string root, string path) => Path.GetRelativePath(root, path);
