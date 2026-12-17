@@ -32,6 +32,13 @@ public sealed class TextAnalyser(
             yield return new TextSignal("text", result.Text);
             if (embedder?.Embed(result.Text) is { } vector)
                 yield return new VectorSignal("text-vector", vector);
+
+            // Form shows in any part of a text, so a little of it is enough.
+            if (FormReader.Clues(result.Text) is { } clues && embedder?.Embed(FormReader.SmallWords(result.Text), 2) is { } small)
+            {
+                yield return new VectorSignal("form-clues", clues);
+                yield return new VectorSignal("small-words-vector", small);
+            }
         }
         else if (result.Status == TextStatus.NoText && file.Extension == ".pdf")
         {

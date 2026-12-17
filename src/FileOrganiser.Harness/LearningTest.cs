@@ -45,6 +45,55 @@ public static class LearningTest
         return 0;
     }
 
+    /// <summary>Learning a type of material from four examples of each, with subjects mixed, through the real index.</summary>
+    public static int MeasureTypes(string set)
+    {
+        if (EmbeddingTest.FindModel() is not { } model) return 1;
+        using var embedder = new TextEmbedder(model);
+        var types = new List<string>();
+        var index = new FileIndex { Root = "" };
+        foreach (var line in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Corpus", set + ".txt")).Where(l => l.Length > 0 && l[0] != '#'))
+        {
+            var parts = line.Split('|', 3);
+            types.Add(parts[0].Split('+')[1]);
+            index.Files.Add(new IndexedFile
+            {
+                Id = types.Count - 1, Path = parts[1], Vector = embedder.Embed(parts[2]),
+                FormClues = FormReader.Clues(parts[2]), SmallWords = embedder.Embed(FormReader.SmallWords(parts[2])),
+            });
+        }
+
+        Console.WriteLine($"== {set}: {types.Count} files by type, 4 examples of each, average of 40 trials");
+        foreach (var basis in Enum.GetValues<Basis>())
+            foreach (var groups in new[] { 1, 99 })
+            {
+                double suggested = 0, right = 0, belong = 0;
+                for (var trial = 0; trial < 40; trial++)
+                {
+                    var random = new Random(trial + 1);
+                    var order = Enumerable.Range(0, types.Count).OrderBy(_ => random.Next()).ToList();
+                    var made = types.Distinct().OrderBy(_ => random.Next()).Take(groups).ToList();
+                    index.Groups.Clear();
+                    foreach (var file in index.Files) file.Groups.Clear();
+                    for (var g = 0; g < made.Count; g++)
+                    {
+                        index.Groups.Add(new ConfirmedGroup { Id = g, Name = made[g], Basis = basis });
+                        foreach (var i in order.Where(i => types[i] == made[g]).Take(4)) index.Files[i].Groups.Add(g);
+                    }
+                    var matcher = new Matcher(index);
+                    foreach (var file in index.Files.Where(f => f.Groups.Count == 0))
+                    {
+                        if (made.Contains(types[file.Id])) belong++;
+                        if (matcher.For(file) is not [var found]) continue;
+                        suggested++;
+                        if (found.Name == types[file.Id]) right++;
+                    }
+                }
+                Console.WriteLine($"  learned by {basis,-8} {(groups == 1 ? "one type made " : "all types made")}  right {right / suggested:0.00}  placed {right / belong:0.00}");
+            }
+        return 0;
+    }
+
     public static void Speed()
     {
         var random = new Random(1);

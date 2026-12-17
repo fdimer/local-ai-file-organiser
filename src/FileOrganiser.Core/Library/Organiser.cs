@@ -44,16 +44,12 @@ public sealed class Organiser(FileIndex index, Func<string, float[]?> embed)
             .Where(f => f.Groups.Count == 0 && f.Presence is (Presence.Here or Presence.CloudOnly))
             .OrderBy(f => f.Path, StringComparer.OrdinalIgnoreCase)
             .ToList();
-        var learner = new Learner(index.Groups.Select(Learned).ToList(),
-            index.Files.Where(f => f.Vector is not null).Select(f => f.Vector!).ToList());
+        var matcher = new Matcher(index);
         var groups = index.Groups.ToDictionary(g => g.Id);
-
-        ConfirmedGroup? Fits(IndexedFile file) =>
-            file.Vector is not null && learner.Suggest(file.Vector, file.NotGroups) is { } id ? groups[id] : null;
 
         if (index.Suggestions is null)
         {
-            var left = waiting.Where(f => f.Vector is not null && Fits(f) is null).ToList();
+            var left = waiting.Where(f => f.Vector is not null && matcher.For(f).Count == 0).ToList();
             var tree = GroupTree.Build(left.Select(f => f.Vector!).ToList());
             index.Suggestions = Named(WithoutRejected(tree.Groups, left), left, "S");
         }
@@ -61,7 +57,8 @@ public sealed class Organiser(FileIndex index, Func<string, float[]?> embed)
         var available = waiting.ToDictionary(f => f.Id);
         var proposed = index.Suggestions.Select(s => Remaining(s, available)).OfType<ProposedGroup>().ToList();
         var grouped = proposed.SelectMany(g => g.Files).ToHashSet();
-        var others = waiting.Where(f => !grouped.Contains(f)).Select(f => (File: f, Group: Fits(f))).ToList();
+        var others = waiting.Where(f => !grouped.Contains(f))
+            .SelectMany(f => matcher.For(f).Select(g => (File: f, Group: (ConfirmedGroup?)g)).DefaultIfEmpty((File: f, Group: null))).ToList();
         foreach (var division in index.Divisions)
         {
             // Files the user has since taken out of the group are no longer part of this.
@@ -134,19 +131,15 @@ public sealed class Organiser(FileIndex index, Func<string, float[]?> embed)
     /// <returns>How many new groups are suggested, and how many files for groups already there.</returns>
     public (int NewGroups, int Fits) Divide(ConfirmedGroup group)
     {
-        var within = index.Within(group.Id);
         var loose = index.Files
             .Where(f => f.Vector is not null && f.Groups.Contains(group.Id) && f.Presence is (Presence.Here or Presence.CloudOnly))
             .OrderBy(f => f.Path, StringComparer.OrdinalIgnoreCase).ToList();
 
-        var smaller = index.Groups.Where(g => g.Id != group.Id && within.Contains(g.Id)).ToList();
-        var learner = new Learner(
-            smaller.Select(g => Learned(g) with { Parent = g.Parent == group.Id ? null : g.Parent }).ToList(),
-            index.Files.Where(f => f.Vector is not null).Select(f => f.Vector!).ToList());
+        var matcher = new Matcher(index);
         var fits = new Dictionary<int, int>();
         foreach (var file in loose)
-            if (learner.Suggest(file.Vector!, file.NotGroups) is { } id)
-                fits[file.Id] = id;
+            if (matcher.For(file, inside: group) is [var one])
+                fits[file.Id] = one.Id;
 
         var left = loose.Where(f => !fits.ContainsKey(f.Id)).ToList();
         var tree = GroupTree.Build(left.Select(f => f.Vector!).ToList());
@@ -160,11 +153,6 @@ public sealed class Organiser(FileIndex index, Func<string, float[]?> embed)
         group.DividedBy = "subject";
         return (found.Count, fits.Count);
     }
-
-    private LearnedGroup Learned(ConfirmedGroup group) => new(
-        group.Id, group.Parent,
-        index.Files.Where(f => f.Vector is not null && f.Groups.Contains(group.Id)).Select(f => f.Vector!).ToList(),
-        index.Files.Where(f => f.Vector is not null && f.NotGroups.Contains(group.Id)).Select(f => f.Vector!).ToList());
 
     // ---- The user's decisions ----
 
@@ -227,12 +215,24 @@ public sealed class Organiser(FileIndex index, Func<string, float[]?> embed)
     public void Place(IndexedFile file, ConfirmedGroup group, ConfirmedGroup? suggested = null, bool keepOthers = false)
     {
         var target = Above(group.Id);
-        var wrong = keepOthers ? [] : file.Groups.Append(suggested?.Id ?? group.Id).Where(g => !target.Contains(g)).ToList();
+        var wrong = keepOthers ? [] : file.Groups.Append(suggested?.Id ?? group.Id)
+            // Leaving "Leaflets" for "Heart failure" does not mean it is not a leaflet.
+            .Where(g => !target.Contains(g) && index.Groups.First(x => x.Id == g).Basis == group.Basis).ToList();
         if (!keepOthers) file.Groups.Clear();
         foreach (var id in wrong)
             file.NotGroups.Add(id);
         file.Groups.Add(group.Id);
         file.NotGroups.ExceptWith(target);
+    }
+
+    /// <summary>
+    /// Says whether a group collects a subject or a type of material. Suggestions are worked
+    /// out again, as files in other suggested groups may now fit this one.
+    /// </summary>
+    public void SetBasis(ConfirmedGroup group, Basis basis)
+    {
+        group.Basis = basis;
+        Refresh();
     }
 
     public void Rename(ConfirmedGroup group, string name)

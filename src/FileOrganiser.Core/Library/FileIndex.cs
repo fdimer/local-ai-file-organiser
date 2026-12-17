@@ -39,6 +39,14 @@ public sealed class IndexedFile
     [JsonConverter(typeof(VectorConverter))]
     public float[]? Vector { get; set; }
 
+    /// <summary>Measures of the text's form, for groups that collect a type of material.</summary>
+    [JsonConverter(typeof(VectorConverter))]
+    public float[]? FormClues { get; set; }
+
+    /// <summary>The embedding of the text without the words that reveal its subject.</summary>
+    [JsonConverter(typeof(VectorConverter))]
+    public float[]? SmallWords { get; set; }
+
     /// <summary>The file's most frequent words, used only to suggest names for groups.</summary>
     public IReadOnlyList<string> Words { get; set; } = [];
 
@@ -51,12 +59,25 @@ public sealed class IndexedFile
     public SortedSet<int> NotGroups { get; init; } = [];
 }
 
+/// <summary>What the files of a group have in common.</summary>
+public enum Basis
+{
+    /// <summary>What they are about.</summary>
+    Subject,
+
+    /// <summary>What kind of document they are, such as leaflets or letters.</summary>
+    Type,
+}
+
 /// <summary>A group the user has confirmed. Only the user changes it.</summary>
 public sealed class ConfirmedGroup
 {
     public required int Id { get; init; }
     public required string Name { get; set; }
     public int? Parent { get; set; }
+
+    /// <summary>Told by the user. Guessing it from the files was tried, and was not reliable.</summary>
+    public Basis Basis { get; set; }
 
     /// <summary>What the user last asked for the group to be divided by, or null.</summary>
     public string? DividedBy { get; set; }

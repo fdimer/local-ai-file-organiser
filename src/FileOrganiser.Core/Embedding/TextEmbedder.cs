@@ -52,14 +52,17 @@ public sealed class TextEmbedder : IDisposable
     /// The vector for a text, with length 1, or null when the text has no tokens.
     /// Text longer than the model can read is split into pieces and their vectors averaged.
     /// </summary>
-    public float[]? Embed(string text)
+    public float[]? Embed(string text) => Embed(text, _maxPieces);
+
+    /// <param name="maxPieces">Read at most this many pieces, for a quicker and rougher vector.</param>
+    public float[]? Embed(string text, int maxPieces)
     {
         var tokens = Tokenise(text);
         if (tokens.Count == 0)
             return null;
 
         double[]? sum = null;
-        foreach (var (start, length) in Pieces(tokens.Count, _maxPieces))
+        foreach (var (start, length) in Pieces(tokens.Count, maxPieces))
         {
             var vector = Run(tokens, start, length);
             sum ??= new double[vector.Length];

@@ -34,7 +34,7 @@ public sealed class IndexUpdater(IAnalyser analyser, string reader)
         {
             // Forgotten at once, so that stopping halfway cannot leave two kinds of vector mixed.
             foreach (var file in index.Files.Where(f => !f.IsFolder))
-                (file.Vector, file.Status) = (null, "");
+                (file.Vector, file.FormClues, file.SmallWords, file.Status) = (null, null, null, "");
             index.Reader = reader;
         }
 
@@ -156,6 +156,8 @@ public sealed class IndexUpdater(IAnalyser analyser, string reader)
         }
         file.Status = signals.OfType<PropertySignal>().FirstOrDefault(s => s.Name == "text-status")?.Value ?? "failed";
         file.Vector = signals.OfType<VectorSignal>().FirstOrDefault(s => s.Name == "text-vector")?.Values;
+        file.FormClues = signals.OfType<VectorSignal>().FirstOrDefault(s => s.Name == "form-clues")?.Values;
+        file.SmallWords = signals.OfType<VectorSignal>().FirstOrDefault(s => s.Name == "small-words-vector")?.Values;
         file.Words = signals.OfType<TextSignal>().FirstOrDefault(s => s.Name == "text") is { } text
             ? GroupNamer.WordsOf(text.Text, WordsKept)
             : [];

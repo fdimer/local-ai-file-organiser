@@ -80,14 +80,36 @@ Written 10 December 2026 for the Claude Code session that will build this projec
   - Known gaps: no undo of tree edits beyond the `.bak` file; two files that swap names keep each other's places; two copies of the program must not be open on one index; a rejected group comes back if over half its files change.
 - **Trying it on real files:** `dotnet run -c Release --project src/FileOrganiser.Harness -- suggest "<folder>"` prints the tree of groups it would propose, the files in each, and everything left out with the reason. It reads only. `--except <path>` leaves something out; `--counts` prints numbers with no file names, folder names or words from the files. Use a copy of the files, as the safety rules say. The owner runs this outside the Claude session, because anything Claude reads leaves the computer.
 - **Seen with `suggest` on 19 of the development documents:** one of the two groups mixed music, physics and games, so small collections with many topics can be merged too coarsely.
-- **Next: an experiment on grouping by type of material** (leaflet, report, letter), using clues such as length, headings, tables, references and how technical the wording is, scored on `facets.txt`. If it works, `divide` and the first grouping offer "by type" beside "by subject". Free-text instructions were considered and set aside: they need a larger model than the target laptop suits.
-- **Then: the window with the virtual tree.** Files without text are listed but not grouped yet; they are to be sorted by kind, name and date. Existing folder names are not yet used as evidence or as group names.
+- **Experiment on grouping by type of material (17 December 2026): did not pass.** Nothing was added to the app. Pass mark, set beforehand: found 0.70, real 0.75 and 0.2 above the plain embedding, on new documents with subjects mixed, showing one level only.
+
+  | Method | `facets` (tuned on): found, real | `facets2` (scored once): found, real | `facets2`: nearest file is the same type |
+  | --- | --- | --- | --- |
+  | Plain embedding | 0.24, 0.00 | 0.38, 0.40 | 71% |
+  | Chosen beforehand: form clues 0.3 + small words 0.7 | 1.00, 1.00 | **0.58, 0.50** | 88% |
+  | Form clues alone | 0.67, 1.00 | 0.77, 0.80 | 90% |
+  | Form clues 0.5 + small words 0.5 | 0.67, 1.00 | 0.65, 1.00 | 94% |
+
+  - *Form clues*: 17 measures, each standardised over the collection: length, words per sentence, word length, and the shares of long words, "you", "I/we", greetings and sign-offs, was/were, is/are, will/could/please, the/of/by, not/do/if, words in -ed, digits, symbols, questions and short sentences. *Small words*: the text with all but some 190 common words removed, then embedded and centred.
+  - Form clues alone would have passed, but choosing them after seeing the score proves nothing; that needs a third set.
+  - The clues do carry the type: 88 to 94% of files have a file of their own type nearest, against 71%. What fails is finding the types unaided.
+- **Learning a type of material from examples (17 December 2026): passed, and built in.** The user makes a group, such as "Leaflets", places about four examples and says it collects a type (`about <folder> <group> type`). The group then learns from form clues and small words (0.3 and 0.7, `FormReader`) instead of the meaning. Subject and type are judged apart (`Matcher`), so a file can be suggested for one of each. Choosing one is not a rejection of the other.
+
+  | Four examples per type, subjects mixed | Pass mark | `facets3`, scored once | `facets3`, learned from meaning |
+  | --- | --- | --- | --- |
+  | One type made: right, placed | 0.80, 0.50 | 0.89, 0.68 | 1.00, 0.34 |
+  | All types made: right, placed | 0.85, 0.50 | 0.93, 0.63 | 1.00, 0.35 |
+
+  - `learn facets3` gives these figures through the app's own code. Settings were chosen on `facets` and `facets2`.
+  - Guessing from the examples whether a group is about subject or type failed (61% right for types, against a mark of 90%), so the user says which.
+  - On the owner's medical folder, four textbook chapters led to one more being suggested, correctly, and six missed. There, most files are of that one type, so being a chapter hardly sets a file apart from the average. Not tuned for.
+  - **Known weakness found on the way:** a *subject* group whose files are of mixed types learns poorly: on `facets3` 58% right and 10% placed with one subject made. Taking the small words out of the text before embedding it might help; untested.
+- **Next: the window with the virtual tree.** Files without text are listed but not grouped yet; they are to be sorted by kind, name and date. Existing folder names are not yet used as evidence or as group names.
 - **Dependencies so far:** PdfEngine, the owner's own PDF library, as the `engine` git submodule. It brings `bblanchon.PDFium.Win32`, `.Linux` and `.macOS` and `StbImageSharp` from NuGet. `Microsoft.ML.OnnxRuntime` runs the model and `Microsoft.ML.Tokenizers` splits text into tokens. None is meant to use the network at run time; the test with the network disabled is still to be done. ONNX Runtime's Windows builds emit diagnostic events to Windows by default, and `TextEmbedder` switches that off. Clone with `git clone --recurse-submodules`.
 - **Model files** are not in git. Put both in `models/bge-small-en-v1.5/`, from https://huggingface.co/BAAI/bge-small-en-v1.5 (MIT licence, revision `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a`):
   - `onnx/model.onnx`, saved as `model.onnx`: 133,093,490 bytes, SHA-256 `828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35`
   - `vocab.txt`: 231,508 bytes, SHA-256 `07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3`
 - The solution targets .NET 10.
-- To check the build: `dotnet run --project src/FileOrganiser.Harness -- selftest testdata/<new name>`. It builds a synthetic folder, including real PDF and Word files, and runs 109 checks against it. `testdata/` is not committed.
+- To check the build: `dotnet run --project src/FileOrganiser.Harness -- selftest testdata/<new name>`. It builds a synthetic folder, including real PDF and Word files, and runs 112 checks against it. `testdata/` is not committed.
 
 ## The idea
 

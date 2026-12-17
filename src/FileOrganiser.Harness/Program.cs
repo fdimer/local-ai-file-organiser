@@ -41,8 +41,8 @@ try
             return LibraryCommands.Run(Plain(args), Options(args, "--except"), Options(args, "--store").FirstOrDefault(),
                 Options(args, "--name").FirstOrDefault(), args.Contains("--also"), args.Contains("--counts"));
 
-        case "learn" when args.Length >= 2 && args[1] is ("development" or "heldback" or "heldback2" or "heldback3" or "heldback4"):
-            return LearningTest.Measure(args[1], args.Contains("--sweep"));
+        case "learn" when args.Length >= 2 && args[1] is ("development" or "heldback" or "heldback2" or "heldback3" or "heldback4" or "facets" or "facets2" or "facets3"):
+            return args[1].StartsWith("facets") ? LearningTest.MeasureTypes(args[1]) : LearningTest.Measure(args[1], args.Contains("--sweep"));
 
         case "speed" when args.Length == 1:
             return EmbeddingTest.Speed();
@@ -89,6 +89,8 @@ static int Usage()
           rename <folder> <group> <new name>
           move-group <folder> <group> [<group>]  Move a group into another, or to the top.
           divide <folder> <group>                Suggest smaller groups inside a group, by subject.
+          about <folder> <group> <type|subject>  Say what a group collects: a type of material, such as
+                                                 leaflets, or a subject. A type needs about four examples.
           remove-group <folder> <group>          Remove a group. Its files stay in the index.
           refresh <folder>                       Work the suggested groups out again.
           forget <folder>                        Delete the index of this folder.

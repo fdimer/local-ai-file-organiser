@@ -257,6 +257,26 @@ public static class LibraryTest
         organiser.Accept(newcomer, heart);
         check("accepting it moves the file down", newcomer.Groups.SetEquals([heart.Id]));
         check("a group with nothing to divide says so", organiser.Divide(heart) == (0, 0));
+
+        // Starting again: four letters on different subjects, gathered as a type.
+        foreach (var group in index.Groups.ToList()) organiser.Remove(group);
+        var letters = organiser.FindOrCreate("Letters");
+        foreach (var file in index.Files.Where(f => documents.TryGetValue(f.Path, out var d) && d.Type == "letter").DistinctBy(f => documents[f.Path].Subject).ToList())
+            organiser.Place(file, letters);
+        organiser.SetBasis(letters, Basis.Type);
+        var found = organiser.Propose().Additions.Where(a => a.Group == letters).Select(a => a.File).ToList();
+        check("a type of material is learned from four examples on different subjects",
+            found.Count(f => documents[f.Path].Type == "letter") >= 8 && found.All(f => documents.TryGetValue(f.Path, out var d) && d.Type == "letter"));
+
+        var thyroid = organiser.FindOrCreate("Thyroid");
+        foreach (var file in index.Files.Where(f => documents.TryGetValue(f.Path, out var d) && d.Subject == "thyroid" && d.Type != "letter").Take(5).ToList())
+            organiser.Place(file, thyroid);
+        organiser.Refresh();
+        var twice = organiser.Propose().Additions.GroupBy(a => a.File).Where(g => g.Count() == 2).Select(g => g.Key).ToList();
+        check("a file can be suggested for a subject and for a type",
+            twice.Count > 0 && twice.All(f => documents[f.Path] is { Subject: "thyroid", Type: "letter" }));
+        organiser.Place(twice[0], thyroid, letters);
+        check("choosing the subject is not a rejection of the type", twice[0].NotGroups.Count == 0);
     }
 
     private static bool Refused(Action action)

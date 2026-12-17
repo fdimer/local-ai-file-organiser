@@ -12,10 +12,10 @@ namespace FileOrganiser.Harness;
 public static class LibraryCommands
 {
     /// <summary>Change the number when the way text is read changes, so that files are read again.</summary>
-    public const string Reader = "bge-small-en-v1.5/1";
+    public const string Reader = "bge-small-en-v1.5/2";
 
     public static readonly string[] Names =
-        ["index", "tree", "accept", "reject", "place", "rename", "move-group", "remove-group", "divide", "refresh", "forget"];
+        ["index", "tree", "accept", "reject", "place", "rename", "move-group", "remove-group", "divide", "about", "refresh", "forget"];
 
     /// <param name="args">The command, the folder, then what the command needs, without options.</param>
     public static int Run(IReadOnlyList<string> args, IReadOnlyList<string> exceptions, string? storeFolder, string? name, bool also, bool countsOnly)
@@ -104,7 +104,17 @@ public static class LibraryCommands
         var proposed = proposal.NewGroups.SelectMany(g => g.All()).FirstOrDefault(g => Same(g.Number, Arg(2)));
         IndexedFile File(string path) =>
             organiser.Index.Files.FirstOrDefault(f => Same(f.Path, path)) ?? throw new ArgumentException($"There is no suggestion or file '{path}'.");
-        ConfirmedGroup? SuggestedFor(IndexedFile file) => proposal.Additions.FirstOrDefault(a => a.File == file).Group;
+        List<ConfirmedGroup> AllFor(IndexedFile file) => proposal.Additions.Where(a => a.File == file).Select(a => a.Group).ToList();
+        // A file may be suggested for a subject and for a type; then the group must be named.
+        ConfirmedGroup OneFor(IndexedFile file) => AllFor(file) switch
+        {
+            [] => throw new ArgumentException("No group is suggested for that file."),
+            var all when args.Count > 3 => all.FirstOrDefault(g => g == Group(args[3]))
+                ?? throw new ArgumentException($"That file is not suggested for '{args[3]}'."),
+            [var single] => single,
+            var all => throw new ArgumentException("Suggested for more than one group. Add one of these to the command: "
+                + string.Join(", ", all.Select(organiser.PathOf))),
+        };
 
         switch (args[0])
         {
@@ -120,7 +130,7 @@ public static class LibraryCommands
 
             case "accept":
                 var one = File(Arg(2));
-                var suggested = SuggestedFor(one) ?? throw new ArgumentException("No group is suggested for that file.");
+                var suggested = OneFor(one);
                 organiser.Accept(one, suggested);
                 return $"Confirmed in {organiser.PathOf(suggested)}";
 
@@ -130,14 +140,14 @@ public static class LibraryCommands
 
             case "reject":
                 var unwanted = File(Arg(2));
-                var from = SuggestedFor(unwanted) ?? throw new ArgumentException("No group is suggested for that file.");
+                var from = OneFor(unwanted);
                 organiser.Reject(unwanted, from);
                 return $"Turned down: {organiser.PathOf(from)}";
 
             case "place":
                 var moving = File(Arg(2));
                 var target = organiser.FindOrCreate(Arg(3));
-                organiser.Place(moving, target, SuggestedFor(moving), also);
+                organiser.Place(moving, target, AllFor(moving).FirstOrDefault(g => g.Basis == target.Basis), also);
                 return $"Placed in {organiser.PathOf(target)}";
 
             case "rename":
@@ -149,6 +159,17 @@ public static class LibraryCommands
                 var moved = Group(Arg(2));
                 organiser.Move(moved, args.Count > 3 ? Group(args[3]) : null);
                 return $"Moved: {organiser.PathOf(moved)}";
+
+            case "about":
+                var described = Group(Arg(2));
+                organiser.SetBasis(described, Arg(3).ToLowerInvariant() switch
+                {
+                    "type" => Basis.Type,
+                    "subject" => Basis.Subject,
+                    _ => throw new ArgumentException("Say either type or subject."),
+                });
+                organiser.Propose();
+                return $"{organiser.PathOf(described)} now collects files by {Arg(3).ToLowerInvariant()}.";
 
             case "divide":
                 var divided = Group(Arg(2));
@@ -197,7 +218,7 @@ public static class LibraryCommands
                 var within = index.Within(group.Id);
                 var total = index.Files.Count(f => f.Presence != Presence.LeftOut && f.Groups.Overlaps(within));
                 var extra = proposal.Additions.Where(a => a.Group == group).Select(a => a.File).ToList();
-                Line(depth, $"{(countsOnly ? $"Group {++number}" : group.Name)}: {total}" +
+                Line(depth, $"{(countsOnly ? $"Group {++number}" : group.Name)}{(group.Basis == Basis.Type ? " (type)" : "")}: {total}" +
                             (extra.Count > 0 ? $", and {extra.Count} suggested" : ""));
                 Confirmed(group.Id, depth + 1);
                 var dividing = proposal.NewGroups.Where(g => g.Within == group.Id).ToList();

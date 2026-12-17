@@ -51,7 +51,7 @@ public static class Suggest
                 signals = [new PropertySignal("text-status", $"error {e.GetType().Name}")];
             }
             var text = signals.OfType<TextSignal>().FirstOrDefault()?.Text;
-            var vector = signals.OfType<VectorSignal>().FirstOrDefault()?.Values;
+            var vector = signals.OfType<VectorSignal>().FirstOrDefault(s => s.Name == "text-vector")?.Values;
             if (text is not null && vector is not null)
                 documents.Add((file, text, vector));
             else

@@ -54,7 +54,7 @@ public static class Corpus
                 lines[file.Name].Topic,
                 file.Name,
                 signals.OfType<TextSignal>().Single().Text,
-                signals.OfType<VectorSignal>().Single().Values);
+                signals.OfType<VectorSignal>().Single(s => s.Name == "text-vector").Values);
         }
         return lines.Keys.Select(k => found[k]).ToList();
     }

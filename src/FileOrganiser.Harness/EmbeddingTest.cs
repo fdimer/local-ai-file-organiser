@@ -102,7 +102,7 @@ public static class EmbeddingTest
         timer.Restart();
         var analyser = new TextAnalyser(embedder);
         var documents = scan.Files
-            .Select(f => (File: f, Vector: analyser.Analyse(f).OfType<VectorSignal>().FirstOrDefault()?.Values))
+            .Select(f => (File: f, Vector: analyser.Analyse(f).OfType<VectorSignal>().FirstOrDefault(s => s.Name == "text-vector")?.Values))
             .Where(d => d.Vector is not null)
             .ToList();
         Console.WriteLine($"Files: {scan.Files.Count}   Embedded: {documents.Count}   Time: {timer.ElapsedMilliseconds} ms\n");
