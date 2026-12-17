@@ -87,6 +87,11 @@ public static class SelfTest
             new TextAnalyser().Analyse(result.Files.First(f => f.Name == "scan0001.pdf"))
                 .OfType<PropertySignal>().Any(s => s is { Name: "scanned", Value: "yes" }));
 
+        Check("a word divided across lines is rejoined",
+            TextCleaner.Clean("a sym\uFFFE\r\nphony") == "a symphony");
+        Check("half characters are removed and whole ones kept",
+            TextCleaner.Clean("a\uD83Db\uDE00c \U0001F600 \uD83D") == "a b c \U0001F600  ");
+
         EmbeddingTest.Check(Check, result);
         GroupingTest.Check(Check);
 

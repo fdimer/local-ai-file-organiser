@@ -28,7 +28,7 @@ public sealed record ExtractionResult(TextStatus Status, string Text, string Det
     /// <summary>Extracted if there is anything but white space, otherwise NoText.</summary>
     public static ExtractionResult From(string text, bool truncated, string emptyDetail)
     {
-        var trimmed = text.Trim();
+        var trimmed = TextCleaner.Clean(text).Trim();
         return trimmed.Length > 0
             ? new ExtractionResult(TextStatus.Extracted, trimmed, "", truncated)
             : new ExtractionResult(TextStatus.NoText, "", emptyDetail);

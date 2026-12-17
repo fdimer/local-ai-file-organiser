@@ -52,6 +52,8 @@ public static class EmbeddingTest
         check("a vector has 384 numbers and length 1",
             vector.Length == 384 && Math.Abs(TextEmbedder.Similarity(vector, vector) - 1) < 1e-5);
         check("the same text gives the same vector", vector.SequenceEqual(embedder.Embed("The oven is hot.")!));
+        check("invalid characters do not stop the embedding",
+            embedder.Embed("a sym\uFFFE\r\nphony \uD83D")!.SequenceEqual(embedder.Embed("a symphony")!));
         check("empty text gives no vector", embedder.Embed("  \n ") is null);
 
         var a = Pairs.Select(p => embedder.Embed(p.A)!).ToList();

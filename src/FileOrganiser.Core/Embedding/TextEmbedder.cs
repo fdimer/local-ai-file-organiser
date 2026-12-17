@@ -1,4 +1,5 @@
 using Microsoft.ML.OnnxRuntime;
+using FileOrganiser.Core.Extraction;
 using Microsoft.ML.Tokenizers;
 
 namespace FileOrganiser.Core.Embedding;
@@ -71,7 +72,7 @@ public sealed class TextEmbedder : IDisposable
 
     /// <summary>The token numbers of a text, without the markers the model needs around it.</summary>
     public IReadOnlyList<int> Tokenise(string text) =>
-        _tokenizer.EncodeToIds(text, addSpecialTokens: false);
+        _tokenizer.EncodeToIds(TextCleaner.Clean(text), addSpecialTokens: false);
 
     /// <summary>
     /// How alike two vectors of length 1 are: 1 for the same direction, 0 for unrelated.

@@ -34,7 +34,7 @@ Written 10 December 2026 for the Claude Code session that will build this projec
   - `onnx/model.onnx`, saved as `model.onnx`: 133,093,490 bytes, SHA-256 `828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35`
   - `vocab.txt`: 231,508 bytes, SHA-256 `07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3`
 - The solution targets .NET 10.
-- To check the build: `dotnet run --project src/FileOrganiser.Harness -- selftest testdata/<new name>`. It builds a synthetic folder, including real PDF and Word files, and runs 52 checks against it. `testdata/` is not committed.
+- To check the build: `dotnet run --project src/FileOrganiser.Harness -- selftest testdata/<new name>`. It builds a synthetic folder, including real PDF and Word files, and runs 55 checks against it. `testdata/` is not committed.
 
 ## The idea
 

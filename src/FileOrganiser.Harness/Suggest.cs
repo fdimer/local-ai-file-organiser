@@ -39,7 +39,17 @@ public static class Suggest
         for (var i = 0; i < scan.Files.Count; i++)
         {
             var file = scan.Files[i];
-            var signals = analyser.Analyse(file).ToList();
+            List<Signal> signals;
+            try
+            {
+                signals = analyser.Analyse(file).ToList();
+            }
+            catch (Exception e) when (e is not (OutOfMemoryException or DllNotFoundException))
+            {
+                // One odd file must not stop the run. The kind of error is safe to show;
+                // its message might quote the file, so it is left out.
+                signals = [new PropertySignal("text-status", $"error {e.GetType().Name}")];
+            }
             var text = signals.OfType<TextSignal>().FirstOrDefault()?.Text;
             var vector = signals.OfType<VectorSignal>().FirstOrDefault()?.Values;
             if (text is not null && vector is not null)
@@ -82,6 +92,7 @@ public static class Suggest
                 "unsupported" => "Not grouped yet: no reader for this kind of file",
                 "no text" => "Not grouped yet: no text inside, such as a scan",
                 "failed" => "Could not be read: damaged, locked, protected or too large",
+                var s when s.StartsWith("error ") => $"Skipped because of a fault in this program ({s[6..]})",
                 _ => "Not grouped: no usable text",
             }, group.Select(u => u.File.RelativePath));
 
