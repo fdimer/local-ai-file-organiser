@@ -88,6 +88,7 @@ static int Usage()
                                                  --also keeps it where it is as well.
           rename <folder> <group> <new name>
           move-group <folder> <group> [<group>]  Move a group into another, or to the top.
+          divide <folder> <group>                Suggest smaller groups inside a group, by subject.
           remove-group <folder> <group>          Remove a group. Its files stay in the index.
           refresh <folder>                       Work the suggested groups out again.
           forget <folder>                        Delete the index of this folder.

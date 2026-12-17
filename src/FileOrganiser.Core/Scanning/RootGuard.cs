@@ -25,7 +25,7 @@ public static class RootGuard
         if (PathText.Same(full, PathText.Normalise(Path.GetPathRoot(full) ?? full)))
             return "A whole drive cannot be organised. Choose a folder inside it.";
 
-        if ((new DirectoryInfo(full).Attributes & FileAttributes.ReparsePoint) != 0)
+        if (Scanner.IsLink(new DirectoryInfo(full)))
             return "The folder is a link to another location. Choose the real folder.";
 
         foreach (var (path, label) in ProtectedFolders())

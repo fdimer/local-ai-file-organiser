@@ -5,15 +5,16 @@ namespace FileOrganiser.Core.Library;
 /// <summary>A new group suggested for files that fit no confirmed group.</summary>
 /// <param name="Number">What the user calls it by, such as S2 or S2.1.</param>
 /// <param name="Files">Every file in it, at any depth.</param>
+/// <param name="Within">The confirmed group it would be part of, when that group is being divided.</param>
 public sealed record ProposedGroup(
-    string Number, string Name, IReadOnlyList<IndexedFile> Files, IReadOnlyList<ProposedGroup> Children)
+    string Number, string Name, IReadOnlyList<IndexedFile> Files, IReadOnlyList<ProposedGroup> Children, int? Within = null)
 {
     public IEnumerable<IndexedFile> Loose => Files.Except(Children.SelectMany(c => c.Files));
     public IEnumerable<ProposedGroup> All() => Children.SelectMany(c => c.All()).Prepend(this);
 }
 
 /// <param name="Additions">Files suggested for groups the user has already confirmed.</param>
-/// <param name="NewGroups">Groups suggested among the files that are left.</param>
+/// <param name="NewGroups">Groups suggested among the files that are left, or inside a group being divided.</param>
 /// <param name="Unplaced">Files with no suggestion.</param>
 public sealed record Proposal(
     IReadOnlyList<(IndexedFile File, ConfirmedGroup Group)> Additions,
@@ -43,10 +44,7 @@ public sealed class Organiser(FileIndex index, Func<string, float[]?> embed)
             .Where(f => f.Groups.Count == 0 && f.Presence is (Presence.Here or Presence.CloudOnly))
             .OrderBy(f => f.Path, StringComparer.OrdinalIgnoreCase)
             .ToList();
-        var learner = new Learner(index.Groups.Select(g => new LearnedGroup(
-            g.Id, g.Parent,
-            index.Files.Where(f => f.Vector is not null && f.Groups.Contains(g.Id)).Select(f => f.Vector!).ToList(),
-            index.Files.Where(f => f.Vector is not null && f.NotGroups.Contains(g.Id)).Select(f => f.Vector!).ToList())).ToList(),
+        var learner = new Learner(index.Groups.Select(Learned).ToList(),
             index.Files.Where(f => f.Vector is not null).Select(f => f.Vector!).ToList());
         var groups = index.Groups.ToDictionary(g => g.Id);
 
@@ -64,6 +62,18 @@ public sealed class Organiser(FileIndex index, Func<string, float[]?> embed)
         var proposed = index.Suggestions.Select(s => Remaining(s, available)).OfType<ProposedGroup>().ToList();
         var grouped = proposed.SelectMany(g => g.Files).ToHashSet();
         var others = waiting.Where(f => !grouped.Contains(f)).Select(f => (File: f, Group: Fits(f))).ToList();
+        foreach (var division in index.Divisions)
+        {
+            // Files the user has since taken out of the group are no longer part of this.
+            var inside = index.Files
+                .Where(f => f.Groups.Contains(division.Group) && f.Presence is (Presence.Here or Presence.CloudOnly))
+                .ToDictionary(f => f.Id);
+            proposed.AddRange(division.NewGroups.Select(s => Remaining(s, inside, division.Group)).OfType<ProposedGroup>());
+            foreach (var (id, group) in division.Fits)
+                if (inside.TryGetValue(id, out var file) && groups.TryGetValue(group, out var target) && !file.NotGroups.Contains(group))
+                    others.Add((file, target));
+        }
+
         return new Proposal(
             others.Where(o => o.Group is not null).Select(o => (o.File, o.Group!)).ToList(),
             proposed,
@@ -71,14 +81,14 @@ public sealed class Organiser(FileIndex index, Func<string, float[]?> embed)
     }
 
     /// <summary>What is left of a suggested group once the files placed since are taken out, or null when nothing is.</summary>
-    private static ProposedGroup? Remaining(StoredSuggestion stored, Dictionary<int, IndexedFile> available)
+    private static ProposedGroup? Remaining(StoredSuggestion stored, Dictionary<int, IndexedFile> available, int? within = null)
     {
-        var children = stored.Children.Select(c => Remaining(c, available)).OfType<ProposedGroup>().ToList();
+        var children = stored.Children.Select(c => Remaining(c, available, within)).OfType<ProposedGroup>().ToList();
         var files = stored.Loose.Where(available.ContainsKey).Select(id => available[id])
             .Concat(children.SelectMany(c => c.Files))
             .OrderBy(f => f.Path, StringComparer.OrdinalIgnoreCase)
             .ToList();
-        return files.Count > 0 ? new ProposedGroup(stored.Number, stored.Name, files, children) : null;
+        return files.Count > 0 ? new ProposedGroup(stored.Number, stored.Name, files, children, within) : null;
     }
 
     /// <summary>Drops groups the user has turned down; groups inside them move up a level.</summary>
@@ -113,11 +123,61 @@ public sealed class Organiser(FileIndex index, Func<string, float[]?> embed)
             Named(g.Children, files, $"{prefix}{n + 1}.", g.Items))).ToList();
     }
 
+    // ---- Dividing a group ----
+
+    /// <summary>
+    /// Suggests smaller groups inside a confirmed one, from the files in it alone. What its
+    /// files have in common no longer tells them apart, so what is left does: leaflets
+    /// gathered in one group divide by their subjects. Files already in a smaller group stay
+    /// there, and files that fit one of those are suggested for it first.
+    /// </summary>
+    /// <returns>How many new groups are suggested, and how many files for groups already there.</returns>
+    public (int NewGroups, int Fits) Divide(ConfirmedGroup group)
+    {
+        var within = index.Within(group.Id);
+        var loose = index.Files
+            .Where(f => f.Vector is not null && f.Groups.Contains(group.Id) && f.Presence is (Presence.Here or Presence.CloudOnly))
+            .OrderBy(f => f.Path, StringComparer.OrdinalIgnoreCase).ToList();
+
+        var smaller = index.Groups.Where(g => g.Id != group.Id && within.Contains(g.Id)).ToList();
+        var learner = new Learner(
+            smaller.Select(g => Learned(g) with { Parent = g.Parent == group.Id ? null : g.Parent }).ToList(),
+            index.Files.Where(f => f.Vector is not null).Select(f => f.Vector!).ToList());
+        var fits = new Dictionary<int, int>();
+        foreach (var file in loose)
+            if (learner.Suggest(file.Vector!, file.NotGroups) is { } id)
+                fits[file.Id] = id;
+
+        var left = loose.Where(f => !fits.ContainsKey(f.Id)).ToList();
+        var tree = GroupTree.Build(left.Select(f => f.Vector!).ToList());
+        var found = WithoutRejected(tree.Groups, left);
+        index.Divisions.RemoveAll(d => d.Group == group.Id);
+        if (found.Count > 0 || fits.Count > 0)
+        {
+            var stored = Named(found, left, $"D{index.NextDivision++}.");
+            index.Divisions.Add(new StoredDivision(group.Id, stored, fits));
+        }
+        group.DividedBy = "subject";
+        return (found.Count, fits.Count);
+    }
+
+    private LearnedGroup Learned(ConfirmedGroup group) => new(
+        group.Id, group.Parent,
+        index.Files.Where(f => f.Vector is not null && f.Groups.Contains(group.Id)).Select(f => f.Vector!).ToList(),
+        index.Files.Where(f => f.Vector is not null && f.NotGroups.Contains(group.Id)).Select(f => f.Vector!).ToList());
+
     // ---- The user's decisions ----
 
-    /// <summary>Confirms a suggested group, with the groups inside it.</summary>
+    /// <summary>
+    /// Confirms a suggested group, with the groups inside it. One suggested while dividing a
+    /// group is made inside that group, and its files move down into it.
+    /// </summary>
     public ConfirmedGroup Accept(ProposedGroup proposed, string? name = null, int? parent = null)
     {
+        parent ??= proposed.Within;
+        if (proposed.Within is { } divided)
+            foreach (var file in proposed.Files)
+                file.Groups.Remove(divided);
         var group = Create(Unique(name ?? proposed.Name, parent, mustBeFree: name is not null), parent);
         foreach (var file in proposed.Loose)
             file.Groups.Add(group.Id);
@@ -135,6 +195,8 @@ public sealed class Organiser(FileIndex index, Func<string, float[]?> embed)
         index.RejectedSets.Add(proposed.Files.Select(f => f.Id).Order().ToList());
         if (index.Suggestions is not null)
             index.Suggestions = Without(index.Suggestions, proposed.Number);
+        for (var i = 0; i < index.Divisions.Count; i++)
+            index.Divisions[i] = index.Divisions[i] with { NewGroups = Without(index.Divisions[i].NewGroups, proposed.Number) };
     }
 
     private static List<StoredSuggestion> Without(List<StoredSuggestion> groups, string number) =>
@@ -145,6 +207,18 @@ public sealed class Organiser(FileIndex index, Func<string, float[]?> embed)
     {
         file.Groups.Remove(group.Id);
         file.NotGroups.Add(group.Id);
+    }
+
+    /// <summary>
+    /// Confirms a file in the group suggested for it. It moves down out of any larger group
+    /// around that one; its places elsewhere in the tree are unaffected.
+    /// </summary>
+    public void Accept(IndexedFile file, ConfirmedGroup suggested)
+    {
+        var target = Above(suggested.Id);
+        file.Groups.ExceptWith(target);
+        file.Groups.Add(suggested.Id);
+        file.NotGroups.ExceptWith(target);
     }
 
     /// <summary>Puts a file in a group. Any group it is taken out of, or was suggested for, learns from that.</summary>
@@ -188,6 +262,7 @@ public sealed class Organiser(FileIndex index, Func<string, float[]?> embed)
             file.NotGroups.ExceptWith(all);
         }
         index.Groups.RemoveAll(g => all.Contains(g.Id));
+        index.Divisions.RemoveAll(d => all.Contains(d.Group));
     }
 
     /// <summary>Finds a group by its path, such as Medical/Heart, or null.</summary>

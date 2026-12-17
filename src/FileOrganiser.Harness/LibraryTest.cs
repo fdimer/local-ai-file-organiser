@@ -199,6 +199,66 @@ public static class LibraryTest
         check("the index is never kept inside the organised folder", refused && !Directory.Exists(OnDisk("inside")));
     }
 
+    /// <summary>Gathers leaflets on several subjects in one group, and divides that group by subject.</summary>
+    public static void CheckDividing(Action<string, bool> check, string newFolder)
+    {
+        if (EmbeddingTest.FindModel() is not { } model) return;
+        using var embedder = new TextEmbedder(model);
+        var documents = System.IO.File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Corpus", "facets.txt"))
+            .Where(l => l.Length > 0 && l[0] != '#')
+            .Select(l => l.Split('|', 3))
+            .ToDictionary(p => p[1], p => (Subject: p[0].Split('+')[0], Type: p[0].Split('+')[1], Text: p[2]));
+        const string late = "palpitations.txt";
+        TestFolder.CreateFrom(newFolder, documents.Select(d => (d.Key, d.Value.Text)));
+
+        var index = new FileIndex { Root = PathText.Normalise(newFolder) };
+        var updater = new IndexUpdater(new TextAnalyser(embedder), "test/1");
+        updater.Update(index);
+        var organiser = new Organiser(index, embedder.Embed);
+        var leaflets = organiser.FindOrCreate("Leaflets");
+        var favourites = organiser.FindOrCreate("Favourites");
+        foreach (var file in index.Files.Where(f => documents[f.Path].Type == "leaflet"))
+            organiser.Place(file, leaflets);
+        var favourite = index.Files.Single(f => f.Path == "your pacemaker.pdf");
+        organiser.Place(favourite, favourites, keepOthers: true);
+        var elsewhere = index.Files.Where(f => !f.Groups.Contains(leaflets.Id)).Select(f => (f.Id, string.Join(',', f.Groups))).ToList();
+
+        organiser.Divide(leaflets);
+        var inside = organiser.Propose().NewGroups.Where(g => g.Within == leaflets.Id).ToList();
+        string SubjectsOf(ProposedGroup g) => string.Join(",", g.Files.Select(f => documents[f.Path].Subject).Distinct());
+        // Heart and thyroid may come under a health heading of their own.
+        var single = inside.SelectMany(g => g.All()).Where(g => g.Files.Count >= 3 && !SubjectsOf(g).Contains(',')).ToList();
+        check("leaflets divide by subject", single.Select(SubjectsOf).Distinct().Count() == 4);
+        check("dividing looks only at the files in the group", inside.SelectMany(g => g.Files).All(f => f.Groups.Contains(leaflets.Id)));
+
+        var ofHeart = single.First(g => SubjectsOf(g) == "heart");
+        var heart = organiser.Accept(ofHeart, "Heart");
+        check("an accepted part is made inside the group and its files move into it",
+            heart.Parent == leaflets.Id && ofHeart.Files.All(f => f.Groups.Contains(heart.Id) && !f.Groups.Contains(leaflets.Id) && f.NotGroups.Count == 0));
+        check("a file's place elsewhere is kept when its group is divided", favourite.Groups.Contains(favourites.Id));
+        check("the other parts stay suggested as they were",
+            single.Where(g => g != ofHeart).All(g => organiser.Propose().NewGroups.SelectMany(n => n.All())
+                .Any(n => n.Number == g.Number && n.Name == g.Name && n.Files.SequenceEqual(g.Files))));
+        foreach (var part in single.Where(g => g != ofHeart).DistinctBy(SubjectsOf))
+            organiser.Accept(part);
+        check("files outside the group are not affected",
+            index.Files.Where(f => elsewhere.Any(e => e.Id == f.Id)).Select(f => (f.Id, string.Join(',', f.Groups))).SequenceEqual(elsewhere));
+
+        // A leaflet that arrives later, put by hand in the larger group.
+        System.IO.File.WriteAllText(Path.Combine(newFolder, late), 
+            "Is my heartbeat normal? A fluttering heart is common and often harmless. Cut down on coffee and rest. "
+            + "See your doctor if your heart races often, and call an ambulance if you also have chest pain or feel faint.");
+        updater.Update(index);
+        var newcomer = index.Files.Single(f => f.Path == late);
+        organiser.Place(newcomer, leaflets);
+        organiser.Divide(leaflets);
+        var fit = organiser.Propose().Additions.Where(a => a.File == newcomer).ToList();
+        check("dividing again suggests the part a new file fits", fit.Count == 1 && fit[0].Group == heart);
+        organiser.Accept(newcomer, heart);
+        check("accepting it moves the file down", newcomer.Groups.SetEquals([heart.Id]));
+        check("a group with nothing to divide says so", organiser.Divide(heart) == (0, 0));
+    }
+
     private static bool Refused(Action action)
     {
         try { action(); return false; }

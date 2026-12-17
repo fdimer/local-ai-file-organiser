@@ -45,6 +45,17 @@ public static class SelfTest
         Check("a file exception removes that file only",
             excepted.Files.Count == TestFolder.ExpectedFiles - 4 - 1);
 
+        // A junction back to the folder itself: following it would never end.
+        var junction = Path.Combine(root, "loop");
+        using (var make = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                   "cmd.exe", $"/c mklink /J \"{junction}\" \"{root}\"") { RedirectStandardOutput = true })!)
+            make.WaitForExit();
+        var looped = Scanner.Scan(new ScanOptions(root));
+        Check("a link to another folder is not followed",
+            Directory.Exists(junction) && looped.Files.Count == TestFolder.ExpectedFiles
+            && looped.Skipped.Any(s => s is { RelativePath: "loop", Reason: "link to another location" }));
+        Directory.Delete(junction);
+
         Check("a whole drive is refused", !Scanner.Scan(new ScanOptions(Path.GetPathRoot(root)!)).Scanned);
         Check("the Windows folder is refused",
             !Scanner.Scan(new ScanOptions(Environment.GetFolderPath(Environment.SpecialFolder.Windows))).Scanned);
@@ -96,6 +107,7 @@ public static class SelfTest
         EmbeddingTest.Check(Check, result);
         GroupingTest.Check(Check);
         LibraryTest.Check(Check, root + "-library");
+        LibraryTest.CheckDividing(Check, root + "-divide");
 
         var full = Captured(() => Suggest.Run(root, [], countsOnly: false));
         Check("suggestions account for every file in scope",
@@ -126,15 +138,18 @@ public static class SelfTest
         return writer.ToString();
     }
 
+    private const FileAttributes Kept = FileAttributes.ReadOnly | FileAttributes.Hidden | FileAttributes.System | FileAttributes.Archive;
+
     /// <summary>
     /// Every path under the root, with size and modified time for files, to detect any change.
     /// Folder times are left out: Windows settles them a moment after the files inside
     /// are created, so they differ between two readings even when nothing has happened.
+    /// OneDrive also adds marks of its own to files while it synchronises them.
     /// </summary>
     private static List<string> Listing(string root) =>
         new DirectoryInfo(root)
             .EnumerateFileSystemInfos("*", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = 0 })
-            .Select(e => e is FileInfo f ? $"{f.FullName}|{f.Length}|{f.LastWriteTimeUtc.Ticks}|{f.Attributes}" : e.FullName)
+            .Select(e => e is FileInfo f ? $"{f.FullName}|{f.Length}|{f.LastWriteTimeUtc.Ticks}|{f.Attributes & Kept}" : e.FullName)
             .Order(StringComparer.Ordinal)
             .ToList();
 }

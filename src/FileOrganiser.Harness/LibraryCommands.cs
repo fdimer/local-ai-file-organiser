@@ -15,7 +15,7 @@ public static class LibraryCommands
     public const string Reader = "bge-small-en-v1.5/1";
 
     public static readonly string[] Names =
-        ["index", "tree", "accept", "reject", "place", "rename", "move-group", "remove-group", "refresh", "forget"];
+        ["index", "tree", "accept", "reject", "place", "rename", "move-group", "remove-group", "divide", "refresh", "forget"];
 
     /// <param name="args">The command, the folder, then what the command needs, without options.</param>
     public static int Run(IReadOnlyList<string> args, IReadOnlyList<string> exceptions, string? storeFolder, string? name, bool also, bool countsOnly)
@@ -115,13 +115,13 @@ public static class LibraryCommands
             case "accept" when organiser.Find(Arg(2)) is { } group:
                 var within = organiser.Index.Within(group.Id);
                 var files = proposal.Additions.Where(a => within.Contains(a.Group.Id)).ToList();
-                foreach (var (file, to) in files) organiser.Place(file, to);
+                foreach (var (file, to) in files) organiser.Accept(file, to);
                 return $"Confirmed {files.Count} files in {organiser.PathOf(group)}";
 
             case "accept":
                 var one = File(Arg(2));
                 var suggested = SuggestedFor(one) ?? throw new ArgumentException("No group is suggested for that file.");
-                organiser.Place(one, suggested);
+                organiser.Accept(one, suggested);
                 return $"Confirmed in {organiser.PathOf(suggested)}";
 
             case "reject" when proposed is not null:
@@ -150,6 +150,13 @@ public static class LibraryCommands
                 organiser.Move(moved, args.Count > 3 ? Group(args[3]) : null);
                 return $"Moved: {organiser.PathOf(moved)}";
 
+            case "divide":
+                var divided = Group(Arg(2));
+                var (newGroups, fits) = organiser.Divide(divided);
+                return newGroups + fits == 0
+                    ? $"No clear smaller groups were found in {organiser.PathOf(divided)}. Each needs at least three files."
+                    : $"Suggested in {organiser.PathOf(divided)}: {newGroups} new groups, and {fits} files for groups already there.";
+
             case "remove-group":
                 var removed = Group(Arg(2));
                 organiser.Remove(removed);
@@ -170,10 +177,10 @@ public static class LibraryCommands
         if (index.Groups.Count == 0) Console.WriteLine("  Nothing confirmed yet.");
         Confirmed(null, 1);
 
-        if (proposal.NewGroups.Count > 0)
+        if (proposal.NewGroups.Any(g => g.Within is null))
         {
             Console.WriteLine("\nSUGGESTED NEW GROUPS");
-            foreach (var group in proposal.NewGroups) Suggested(group, 1);
+            foreach (var group in proposal.NewGroups.Where(g => g.Within is null)) Suggested(group, 1);
         }
         Section("No suggestion", proposal.Unplaced.Where(f => f.Vector is not null));
         Section("Projects, not placed", proposal.Unplaced.Where(f => f.IsFolder));
@@ -193,17 +200,21 @@ public static class LibraryCommands
                 Line(depth, $"{(countsOnly ? $"Group {++number}" : group.Name)}: {total}" +
                             (extra.Count > 0 ? $", and {extra.Count} suggested" : ""));
                 Confirmed(group.Id, depth + 1);
+                var dividing = proposal.NewGroups.Where(g => g.Within == group.Id).ToList();
+                foreach (var suggestion in dividing) Suggested(suggestion, depth + 1, "? ");
+                var moving = dividing.SelectMany(g => g.Files)
+                    .Concat(proposal.Additions.Where(a => a.File.Groups.Contains(group.Id)).Select(a => a.File)).ToHashSet();
                 if (countsOnly) continue;
-                foreach (var file in files)
+                foreach (var file in files.Where(f => !moving.Contains(f)))
                     Line(depth + 1, file.Path + (file.Presence == Presence.Missing ? "  (not found)" : ""));
                 foreach (var file in extra)
                     Line(depth + 1, $"? {file.Path}");
             }
         }
 
-        void Suggested(ProposedGroup group, int depth)
+        void Suggested(ProposedGroup group, int depth, string mark = "")
         {
-            Line(depth, $"{group.Number}{(countsOnly ? "" : " " + group.Name)}: {group.Files.Count}");
+            Line(depth, $"{mark}{group.Number}{(countsOnly ? "" : " " + group.Name)}: {group.Files.Count}");
             foreach (var child in group.Children) Suggested(child, depth + 1);
             if (countsOnly) return;
             foreach (var file in group.Loose) Line(depth + 1, file.Path);

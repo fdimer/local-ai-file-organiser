@@ -57,7 +57,16 @@ public sealed class ConfirmedGroup
     public required int Id { get; init; }
     public required string Name { get; set; }
     public int? Parent { get; set; }
+
+    /// <summary>What the user last asked for the group to be divided by, or null.</summary>
+    public string? DividedBy { get; set; }
 }
+
+/// <summary>Suggestions for dividing a confirmed group, waiting for the user's decisions.</summary>
+/// <param name="Group">The group being divided.</param>
+/// <param name="NewGroups">New groups suggested inside it.</param>
+/// <param name="Fits">Files in it that fit a smaller group already there: file number, group number.</param>
+public sealed record StoredDivision(int Group, List<StoredSuggestion> NewGroups, Dictionary<int, int> Fits);
 
 /// <summary>A suggested group as it was first shown, so that it stays put while the user works.</summary>
 /// <param name="Loose">File numbers in the group itself, not in groups inside it.</param>
@@ -91,6 +100,11 @@ public sealed class FileIndex
     /// them out after every decision would rename and rearrange the ones still to be judged.
     /// </summary>
     public List<StoredSuggestion>? Suggestions { get; set; }
+
+    /// <summary>At most one per group. Kept until decided, or until the group is divided again.</summary>
+    public List<StoredDivision> Divisions { get; init; } = [];
+
+    public int NextDivision { get; set; } = 1;
 
     public int NextFile { get; set; } = 1;
     public int NextGroup { get; set; } = 1;

@@ -65,7 +65,7 @@ public static class Scanner
                         : !WholeFolderRules.ListsInside(entry.Name)))
                     continue;
 
-                if ((attributes & FileAttributes.ReparsePoint) != 0)
+                if (IsLink(entry))
                 {
                     skipped.Add(new SkippedItem(relative, "link to another location"));
                     continue;
@@ -127,31 +127,49 @@ public static class Scanner
         };
     }
 
+    /// <summary>
+    /// True for symbolic links and junctions, which lead somewhere else. Windows marks other
+    /// things the same way, OneDrive's files among them while they are being synchronised;
+    /// those have no target, and are ordinary files.
+    /// </summary>
+    public static bool IsLink(FileSystemInfo entry)
+    {
+        if ((entry.Attributes & FileAttributes.ReparsePoint) == 0) return false;
+        try { return entry.LinkTarget is not null; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Cannot be told apart, so do not follow it.
+            return true;
+        }
+    }
+
     private static string Relative(string root, string path) => Path.GetRelativePath(root, path);
 
     /// <summary>Counts the files in a whole folder without following links.</summary>
     private static (int Count, long Size) Measure(DirectoryInfo folder)
     {
-        var options = new EnumerationOptions
-        {
-            RecurseSubdirectories = true,
-            IgnoreInaccessible = true,
-            AttributesToSkip = FileAttributes.ReparsePoint,
-        };
-
         var count = 0;
         long size = 0;
-        try
+        var pending = new Stack<DirectoryInfo>([folder]);
+        while (pending.TryPop(out var next))
         {
-            foreach (var file in folder.EnumerateFiles("*", options))
+            try
             {
-                count++;
-                size += file.Length;
+                foreach (var entry in next.EnumerateFileSystemInfos())
+                {
+                    if (IsLink(entry)) continue;
+                    if (entry is DirectoryInfo directory) pending.Push(directory);
+                    else if (entry is FileInfo file)
+                    {
+                        count++;
+                        size += file.Length;
+                    }
+                }
             }
-        }
-        catch (IOException)
-        {
-            // Report what could be counted.
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                // Report what could be counted.
+            }
         }
         return (count, size);
     }
