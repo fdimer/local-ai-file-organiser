@@ -1,0 +1,59 @@
+# Second set of synthetic documents held back for a final score, written and scored on
+# 17 December 2026. They have now been seen: a later change needs a new set to prove it.
+# One per line: topic | file name | text. Topics as in development.txt.
+car|service 90000.pdf|Scheduled service at 90,000 km. Engine oil and filter changed, brake fluid flushed, cabin filter replaced. Front pads at 4 mm, recommend replacement at next visit.
+car|rego renewal.pdf|Registration renewal notice. Pay by the due date to avoid driving an unregistered vehicle. An inspection report is required because the vehicle is more than five years old.
+car|tyres quote.txt|Four all-season tyres fitted and balanced, 780. Wheel alignment extra 89. Old ones worn on the inside edge, so do the alignment.
+car|strange noise.md|Clunk from the front left when turning into the driveway. Goes away once warm. Mechanic thinks the strut mount or a worn ball joint.
+car|for sale ad.docx|2014 hatchback, automatic, one owner, full logbook history. Small dent in the rear door. New battery last winter. Test drives on weekends.
+car|fuel log.txt|41.2 litres, 602 km. 39.8 litres, 575 km, mostly city. 44 litres, 710 km, highway trip with the roof box off.
+car|roadside assistance.pdf|Your membership covers flat batteries, lockouts, wheel changes and towing up to 20 km. Keep the card in the glove box.
+car|jump start steps.docx|Red clamp to the flat battery first, then to the good one. Black to the good battery, last clamp to bare metal on the engine block. Start the donor vehicle and wait.
+astronomy|observing log june.docx|Seeing was steady after midnight. Split a close double star at 200 times magnification. Saturn's rings nearly edge on, two moons visible.
+astronomy|telescope collimation.pdf|Centre a bright star and defocus slightly. If the dark spot is off centre, adjust the secondary mirror, then the three screws behind the primary.
+astronomy|galaxies lecture.pdf|Spiral galaxies rotate faster at their edges than visible matter allows, which is evidence for a dark halo. Ellipticals hold older, redder stars and little gas.
+astronomy|meteor shower plan.txt|Peak is about 3 am, radiant in the north-east. No moon. Bring reclining chairs, red torch, blankets. Let eyes adapt for twenty minutes.
+astronomy|star life cycle.md|A cloud collapses, fusion starts, and the star settles on the main sequence. Small ones end as white dwarfs; massive ones explode and leave a neutron star or black hole.
+astronomy|eclipse notes.docx|First contact at 4.12. Used solar filters until totality. The corona showed long streamers, and Venus came out beside the darkened disc.
+astronomy|comet finder.txt|Low in the west after sunset, below the bright planet. Binoculars show a short tail. Fades by a magnitude each week from now on.
+astronomy|exoplanets summary.pdf|Planets around other stars are found by the small dip in light as they cross in front, or by the wobble they cause. Most known ones orbit closer than Mercury does to the Sun.
+knitting|beanie pattern.pdf|Cast on 96 stitches in the round with 4 mm needles. Work 2 by 2 rib for 5 cm, then stocking stitch until 16 cm. Decrease at eight points every second round.
+knitting|yarn stash.txt|Three balls of navy merino, 8 ply. One skein hand-dyed sock yarn, 400 m. Leftover grey alpaca. Cotton in cream, enough for a baby blanket.
+knitting|sock heel notes.md|Slip the first stitch of every heel flap row. Turn the heel with short rows, pick up sixteen along each side, then decrease for the gusset.
+knitting|jumper size changes.docx|Tension is 22 stitches to 10 cm, not 24, so cast on for the smaller size. Lengthen the sleeves by 4 cm before the cap shaping.
+knitting|blocking.txt|Soak in cool water with wool wash, press in a towel, pin out to measurements on the foam mats and leave until quite dry.
+knitting|cable chart help.pdf|Read the chart from right to left on right-side rows. Hold three stitches on the cable needle in front for a left twist, behind for a right twist.
+knitting|craft group roster.docx|Thursday evenings at the library. Wendy teaches crochet squares, Noor brings the spare needles, and we sew the charity blankets together in August.
+school|newsletter term 2.pdf|Dear families, welcome back to term two. Sports day is on Friday week; students should wear house colours and bring a hat and water bottle.
+school|excursion form.pdf|I give permission for my child to attend the museum excursion. The bus leaves the front gate at 9.15. Please list any allergies and an emergency contact.
+school|report card.pdf|Semester one report. Reading: at expected level. Writing: above expected level. Works well with classmates and is encouraged to ask questions in mathematics.
+school|canteen order.txt|Monday: wrap and fruit cup. Wednesday: pasta, small milk. Write name and class on the paper bag, correct change only.
+school|parent teacher interview.docx|Ask about the reading group and homework load. Mrs Adeyemi says she is settling in, sometimes distracted after lunch. Times tables practice at home.
+school|uniform list.docx|Two polo shirts, one jumper with crest, grey shorts or skirt, black shoes, library bag. Second-hand shop opens Tuesday before the bell.
+school|homework week 6.pdf|Spelling words: neighbour, weigh, freight, height. Read for fifteen minutes each night and have the log signed. Finish the poster about rainforest animals.
+wedding|guest list.docx|Bride's side 48, groom's side 52, plus ones to be confirmed. Children welcome at the ceremony. Aunt Rosa needs a seat near the aisle.
+wedding|venue contract.pdf|Hire of the garden pavilion from 2 pm to 11 pm. Ceremony on the lawn, reception indoors for up to 110 guests. Amplified music ends at 10.30.
+wedding|vows draft.txt|I promise to laugh with you, to listen when it is hard, and to choose you every morning. With this ring I give you my whole heart.
+wedding|florist quote.pdf|Bridal bouquet of white peonies and eucalyptus, four bridesmaid posies, six buttonholes, and low arrangements for twelve reception tables.
+wedding|seating plan.docx|Table one: parents and grandparents. Table four: university friends. Keep the cousins apart from the band. Place cards in the box with the favours.
+wedding|invitation wording.txt|Together with their families, Maya and Tom invite you to celebrate their marriage. Dinner and dancing to follow. Kindly reply by the first of March.
+wedding|run sheet.md|2.30 groomsmen arrive. 3.00 ceremony. 3.40 family photographs. 5.30 entrance of the couple. 6.45 speeches. 8.15 cake and first dance.
+birds/wild|wetland count.pdf|Quarterly survey at the lagoon. 212 black swans, 85 pelicans, 14 spoonbills. First migratory sandpipers of the season on the eastern mudflat.
+birds/wild|owl at night.docx|Heard a powerful owl calling from the gully just after dusk. Found pellets with possum fur under the big gum. Keeping the roost site quiet.
+birds/wild|honeyeater id.md|New Holland has a white eye and white whisker; the white-cheeked has a dark eye and a broad cheek patch. Both flash yellow in the wing.
+birds/wild|dawn walk list.txt|Eastern yellow robin, grey fantail, whipbird calling, two lyrebirds scratching by the track, wedge-tailed eagle high over the ridge.
+birds/wild|shorebird migration.pdf|Godwits fly from Alaska to the southern mudflats without landing. They arrive thin and need undisturbed feeding grounds to rebuild weight for the return.
+birds/wild|hide etiquette.docx|Enter quietly, keep binoculars inside the slot, never use playback of calls near a nest, and share the sighting in the logbook.
+birds/wild|banding report.pdf|Mist nets opened at first light. 37 birds banded and released, four recaptures, including a silvereye first caught six years ago.
+birds/wild|raptor silhouettes.md|Kites have forked tails and twist them in flight. Falcons have pointed wings. Harriers glide low with wings held in a shallow V.
+birds/aviary|budgie seed mix.txt|Two parts white millet, one part canary seed, a little oats. Fresh greens daily, cuttlebone always in the cage. No avocado.
+birds/aviary|cockatiel breeding.docx|Nest box up in spring with pine shavings. Five eggs, both parents sitting in turns. Chicks hatched on day 20; hand feeding only if the hen stops.
+birds/aviary|aviary plans.pdf|Three metres by two, welded mesh small enough to keep out mice, a solid roof over the perches and a double door so that nothing escapes.
+birds/aviary|finch medicine.txt|Worming dose in the drinking water for two days, repeat after a fortnight. Scaly face mite: one drop on the skin behind the neck.
+birds/aviary|parrot taming.md|Sit beside the cage and talk softly. Offer millet through the bars, then from an open hand. Step up onto a finger only once it stops backing away.
+birds/aviary|cage cleaning roster.docx|Change the floor paper and water every morning. Scrub perches weekly. Wash the feed bowls in hot water and let them dry in the sun.
+birds/aviary|canary show rules.pdf|Exhibitors must enter closed-ring birds bred this season. Show cages painted black outside, one perch each. Judging on feather, shape and song.
+birds/aviary|wing clipping.docx|Our vet advises against clipping. If it must be done, trim only the outer flight feathers on both sides evenly, and never a blood feather.
+-|poem about rust.txt|The gate remembers every hand. Orange blooms where the rain was patient, and the hinge sings one note all afternoon.
+-|phone plan change.pdf|Your new mobile plan starts on your next billing date and includes 40 GB of data and unlimited national calls.
+-|crossword clues.docx|Seven down: capital on the Danube, six letters. Twelve across: not quite a lie. Finish the bottom corner with Dad on Sunday.

@@ -1,0 +1,55 @@
+# Third set of synthetic documents held back for a final score, written and scored on
+# 17 December 2026. They have now been seen: a later change needs a new set to prove it.
+# One per line: topic | file name | text. Topics as in development.txt.
+bike|puncture repair.txt|Lever the tyre off one side, pull the tube out and find the hole in a bowl of water. Roughen, glue, wait, then press the patch down hard.
+bike|gear indexing.docx|Shift to the smallest cog, undo the cable clamp, pull it snug and tighten. Turn the barrel adjuster until the chain runs quietly on every sprocket.
+bike|rail trail ride.md|Sixty-two kilometres on the old railway line, two tunnels and a bakery stop. Headwind all the way home. Saddle needs to go up a little.
+bike|frame size chart.pdf|Measure your inside leg in bare feet. Riders between 170 and 178 cm usually suit a 54 cm road frame; handlebar reach matters as much as height.
+bike|brake pads order.txt|Two pairs of disc pads, resin, and one 160 mm rotor. Chain is past 0.75 wear so add an eleven speed chain and a master link.
+bike|commute route.docx|Take the creek path to the bridge, then the separated lane on King Street. Avoid the roundabout at peak hour. Lockers and showers on level one.
+bike|club ride rules.pdf|Ride no more than two abreast, call out holes and cars, and never overlap the wheel in front. Helmets and rear lights are compulsory.
+bees|hive inspection march.docx|Queen seen on frame four, eggs and young larvae in a good pattern. Six frames of stores. One old queen cell, torn down. Smoker used lightly.
+bees|varroa treatment.pdf|Place two strips between the brood frames and leave for six weeks. Remove honey supers first. Count the mites on the sticky board before and after.
+bees|swarm notes.txt|Cluster the size of a football in the neighbour's lemon tree. Shook them into a box at dusk and they had marched in by dark.
+bees|honey harvest.md|Uncapped eighteen frames with the warm knife, spun them in the extractor, strained twice. Twenty-six kilos, darker than last year, tastes of red gum.
+bees|winter feeding.docx|Two parts sugar to one part water in autumn. Keep the entrance small against robbers and tilt the box forward so that rain runs out.
+bees|beginner shopping list.txt|Veil and gloves, hive tool, smoker, two brood boxes, a queen excluder, frames with wax foundation and a nucleus colony ordered for October.
+bees|apiary registration.pdf|All keepers must register their colonies and brand each box. Renewal is yearly. Notify the department at once if you suspect foulbrood.
+meetings|minutes 14 may.docx|Present: five members, two apologies. Minutes of the last meeting accepted. Motion to repaint the hall carried. Next meeting on the second Tuesday.
+meetings|agenda agm.pdf|Annual general meeting. Welcome and apologies, president's report, treasurer's report, election of office bearers, general business, close.
+meetings|constitution draft.pdf|The association shall have a committee of no fewer than five members elected each year. A quorum is one third of financial members.
+meetings|treasurer report.docx|Opening balance 4,210. Income from hall hire and the raffle. Outgoings were insurance and the plumber. The committee should consider a term deposit.
+meetings|action items.txt|Priya to ask council about the grant. Len to get three quotes for the roof. Secretary to circulate the revised rules before the vote.
+meetings|nomination form.pdf|I nominate the following member for the position of vice-president. Nominations must be signed by two members and reach the secretary seven days before the vote.
+meetings|email to members.docx|Dear members, the working bee has moved to Saturday the ninth. The committee also needs two volunteers to count votes at the annual meeting.
+ocean|reef survey.pdf|Transect three: forty per cent live coral cover, some bleaching on the branching species. Parrotfish abundant, two reef sharks, no crown-of-thorns starfish.
+ocean|tides explained.md|The Moon's pull raises a bulge of water on both sides of the Earth. When Sun and Moon line up the range is greatest, and we call those springs.
+ocean|whale lecture.docx|Humpbacks sing long patterned songs that change from year to year. Baleen species filter krill, while toothed whales hunt by echolocation in deep water.
+ocean|kelp forests.pdf|Giant kelp can grow half a metre in a day. Urchins graze it to bare rock where their predators, such as large lobsters, have been fished out.
+ocean|currents essay.docx|Cold, salty water sinks near the poles and creeps along the sea floor for centuries before rising again. This slow circulation carries heat around the planet.
+ocean|rock pool list.txt|Sea anemone, three kinds of limpet, a decorator crab, red seaweed, one small octopus under the ledge. Low tide was at 10.20.
+ocean|plankton notes.md|Microscopic algae drift near the surface and make about half the oxygen we breathe. Tiny animals rise at night to feed on them and sink at dawn.
+home|paint colours.txt|Hallway: warm white, two coats, low sheen. Bedroom ceiling: flat white. Sand the window frames and use the oil-based undercoat on bare timber.
+home|deck plan.pdf|Treated pine bearers at 1.8 m centres, joists at 450 mm, hardwood boards with a 4 mm gap. Footings 600 deep. Handrail needed above one metre.
+home|leaking tap.docx|Turn off the water at the meter, open the tap to drain it, undo the bonnet and swap the washer. If the seat is pitted, regrind it.
+home|insulation quote.pdf|Supply and install ceiling batts rated R4.0 to 110 square metres, including removal of old material and sealing gaps around downlights.
+home|shelf brackets.md|Find the studs first. Three brackets at 60 cm spacing will take the weight of books. Use 50 mm screws, not plaster plugs.
+home|door sticks.txt|Swells in wet weather. Plane two millimetres off the latch side, seal the raw edge, and pack out the lower hinge with card.
+home|tiling order.docx|Waterproof membrane to the shower walls, then twelve square metres of wall tile, adhesive, spacers, grout in light grey and silicone for the corners.
+film/reviews|the long harbour.docx|A patient thriller that trusts its audience. The lead gives her best performance in years, though the final twenty minutes explain too much. Four stars.
+film/reviews|festival diary.md|Saw three features on Sunday. The documentary about lighthouse keepers was the surprise; the closing comedy had two good jokes and an endless second act.
+film/reviews|robot sequel.txt|Louder, longer and emptier than the first. The villain has no motive and the audience around me checked their phones. One star for the score.
+film/reviews|classic revisited.pdf|Seventy years on, this courtroom drama still grips. Watching it again, I noticed how the room seems to shrink as tempers rise. A masterpiece.
+film/reviews|animated feature.docx|My children laughed throughout and I cried once. The story of a lost paper boat is simple, beautifully voiced and never sentimental. Highly recommended.
+film/reviews|horror roundup.md|Of the five new releases only one is frightening. The rest rely on sudden noise. Skip the haunted submarine and see the quiet one about the twins.
+film/reviews|western review.pdf|Handsome but slow. The critic beside me slept. The two old stars have real warmth together, and their last scene almost redeems a thin plot.
+film/making|shot list day 3.pdf|Scene 12. Wide master from the doorway, 24 mm. Over the shoulder on Ana, 50 mm. Insert of the letter. Dolly in on the last line.
+film/making|lighting setup.docx|Key through a large diffusion frame at 45 degrees, bounce fill opposite, small hard source behind for the hair. Gel the lamp to match the window.
+film/making|call sheet.pdf|Crew call 6.30, cast in make-up 7.00, first shot 8.15. Unit base is the oval car park. Catering at 12.30. Wet weather cover: kitchen interior.
+film/making|editing notes.txt|Trim the opening by ten seconds. Use take four for the close-up. Cut to the street on the door slam, and lay the rain sound under the dissolve.
+film/making|sound recording tips.md|Hide the lapel microphone under the collar, boom just out of frame. Record a minute of room tone at every location before the crew packs up.
+film/making|budget short.docx|Camera and lens hire for four days, two lamps, insurance, meals for a crew of nine, location fee, hard drives and colour grading.
+film/making|storyboard guide.pdf|Draw each shot as a simple frame. Arrows show camera moves and where actors walk. Keep screen direction the same across the cut.
+-|thank you card.txt|Thank you for the marmalade and for minding the fish. You are the best of neighbours.
+-|dream.docx|I was in my old primary school but the corridors were full of sand, and someone kept handing me keys.
+-|parcel notice.pdf|We attempted delivery today. Your item can be collected from the counter after 4 pm with photo identification.

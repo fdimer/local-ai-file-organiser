@@ -35,6 +35,19 @@ public static class GroupingTest
             Console.WriteLine($"  by meaning          {score.Precision,5:0.00}   {score.Recall,5:0.00} {score.F1,5:0.00}   {proposal.Groups.Count,6}");
             Console.WriteLine($"  by extension        {baseline.Precision,5:0.00}   {baseline.Recall,5:0.00} {baseline.F1,5:0.00}   {documents.GroupBy(Extension).Count(),6}");
 
+            Console.WriteLine($"  groups that survive adding two files: {Survival(documents.Select(d => d.Vector).ToList()):0%}");
+
+            var flat = proposal.Groups.Select(g => new TreeGroup(g, [])).ToList();
+            var tree = GroupTree.Build(documents.Select(d => d.Vector).ToList());
+            Console.WriteLine("  as a tree          found    real   groups");
+            foreach (var (name, groups) in new[] { ("flat", flat), ("several levels", tree.All().ToList()) })
+            {
+                var (found, real) = TreeScore(documents, groups);
+                Console.WriteLine($"    {name,-15} {found,5:0.00}   {real,5:0.00}   {groups.Count,6}");
+            }
+            ShowGroups(tree.Groups, 2, documents);
+            Console.WriteLine($"    {Mix(tree.Ungrouped, documents)}  (in no group)\n");
+
             var names = GroupNamer.Name(
                 proposal.Groups,
                 documents.Select(d => d.Text).ToList(),
@@ -66,12 +79,28 @@ public static class GroupingTest
         check("a file unlike the rest gets no suggestion",
             stray.Groups.Count == 2 && stray.Ungrouped.SequenceEqual([20]));
 
+        check("no files give an empty tree", GroupTree.Build([]) is { Groups.Count: 0, Ungrouped.Count: 0 });
+        var clouds = GroupTree.Build(Clouds(0.5, 20, 12, 8));
+        check("three clear topics give three groups at the top of the tree",
+            clouds.Groups.Select(g => g.Items.Count).SequenceEqual([20, 12, 8]) && clouds.Ungrouped.Count == 0);
+        check("files with nothing in common give an empty tree",
+            GroupTree.Build(Clouds(0.5, Enumerable.Repeat(1, 30).ToArray())).Groups.Count == 0);
+
         if (EmbeddingTest.FindModel() is not { } model) return;
         using var embedder = new TextEmbedder(model);
         var scenarios = Load("development", embedder, model);
         var results = scenarios.Select(Evaluate).ToList();
         check("a divisible topic stays whole when it is one of many", results[0].Proposal.Groups.Count == 6);
         check("the same topic is divided when it holds the majority", results[1].Proposal.Groups.Count == 3);
+        var dominated = scenarios[1].Documents;
+        var levels = GroupTree.Build(dominated.Select(d => d.Vector).ToList());
+        check("every file appears once in the tree or outside it",
+            levels.All().SelectMany(g => g.Loose).Concat(levels.Ungrouped).Order()
+                .SequenceEqual(Enumerable.Range(0, dominated.Count)));
+        check("a topic is shown with its parts beneath it",
+            levels.Groups.Any(g => g.Children.Count >= 2 && g.Items.All(i => dominated[i].Topic.StartsWith("music/"))));
+        check("groups survive when two files are added",
+            scenarios.All(s => Survival(s.Documents.Select(d => d.Vector).ToList()) > 0.8));
         check("every collection scores far above sorting by extension",
             results.All(r => r.Score.F1 > r.Baseline.F1 + 0.3 && r.Score.Precision > 0.85));
     }
@@ -110,6 +139,9 @@ public static class GroupingTest
             var timer = System.Diagnostics.Stopwatch.StartNew();
             var groups = Grouper.Group(vectors).Groups.Count;
             Console.WriteLine($"Grouping {vectors.Count} files: {timer.Elapsed.TotalSeconds:0.0} s, {groups} groups found of 20");
+            timer.Restart();
+            var tree = GroupTree.Build(vectors);
+            Console.WriteLine($"  as a tree: {timer.Elapsed.TotalSeconds:0.0} s, {tree.Groups.Count} at the top, {tree.All().Count()} in all");
         }
     }
 
@@ -128,6 +160,66 @@ public static class GroupingTest
         return (proposal,
             Pairs(documents, group),
             Pairs(documents, documents.Select(d => extensions.IndexOf(Extension(d))).ToArray()));
+    }
+
+    /// <summary>
+    /// Scores groups that may lie inside each other. Found: for each true topic, how closely
+    /// the best matching group agrees with it (files shared, over files in either), averaged.
+    /// Real: the share of groups that agree at least half with some true topic.
+    /// </summary>
+    public static (double Found, double Real) TreeScore(IReadOnlyList<Labelled> documents, IReadOnlyList<TreeGroup> groups)
+    {
+        static double Agreement(HashSet<int> a, HashSet<int> b)
+        {
+            var shared = a.Count(b.Contains);
+            return (double)shared / (a.Count + b.Count - shared);
+        }
+
+        // A topic a/b counts twice: once as a, with everything in a, and once as b.
+        var topics = documents.SelectMany(d => new[] { d.Topic, d.Topic.Split('/')[0] }).Distinct().Where(t => t != "-")
+            .Select(t => Enumerable.Range(0, documents.Count)
+                .Where(i => documents[i].Topic == t || documents[i].Topic.Split('/')[0] == t).ToHashSet())
+            .Where(t => t.Count >= 3 && t.Count < documents.Count)
+            .ToList();
+        var sets = groups.Select(g => g.Items.ToHashSet()).ToList();
+        return (
+            topics.Average(t => sets.Select(s => Agreement(t, s)).DefaultIfEmpty(0).Max()),
+            sets.Count == 0 ? 1 : sets.Average(s => topics.Max(t => Agreement(t, s)) >= 0.5 ? 1.0 : 0));
+    }
+
+    private static void ShowGroups(IReadOnlyList<TreeGroup> groups, int depth, IReadOnlyList<Labelled> documents)
+    {
+        foreach (var group in groups)
+        {
+            Console.WriteLine($"{new string(' ', depth * 2)}{Mix(group.Items, documents)}");
+            ShowGroups(group.Children, depth + 1, documents);
+        }
+    }
+
+    /// <summary>
+    /// How well groups hold when files are added: two files chosen at random are held back,
+    /// the rest grouped, and then all grouped. A group survives when some group afterwards
+    /// shares at least half of the two groups' combined files with it. Over 20 trials.
+    /// </summary>
+    public static double Survival(IReadOnlyList<float[]> vectors)
+    {
+        const int trials = 20;
+        int groups = 0, survived = 0;
+        for (var trial = 0; trial < trials; trial++)
+        {
+            var order = Enumerable.Range(0, vectors.Count).ToArray();
+            new Random(trial + 1).Shuffle(order);
+            var all = order.Select(i => vectors[i]).ToList();
+            var fewer = all.Count - 2;
+            var after = Grouper.Group(all).Groups.Select(g => g.Where(i => i < fewer).ToHashSet()).ToList();
+            foreach (var group in Grouper.Group(all.Take(fewer).ToList()).Groups)
+            {
+                groups++;
+                if (after.Any(a => group.Count(a.Contains) is var shared && shared * 2 >= a.Count + group.Count - shared))
+                    survived++;
+            }
+        }
+        return groups > 0 ? (double)survived / groups : 1;
     }
 
     /// <summary>Loads a document set through a temporary folder, which is removed afterwards.</summary>

@@ -34,7 +34,7 @@ try
         case "embed" when args.Length == 2:
             return EmbeddingTest.Report(args[1]);
 
-        case "measure" when args.Length >= 2 && args[1] is ("development" or "heldback"):
+        case "measure" when args.Length >= 2 && args[1] is ("development" or "heldback" or "heldback2" or "heldback3"):
             return GroupingTest.Measure(args[1], args.Contains("--tree"));
 
         case "speed" when args.Length == 1:
@@ -63,11 +63,12 @@ static int Usage()
                                              Report what is in a folder. Reads only.
           text <folder>                      Report the text found in each file. Reads only.
           suggest <folder> [--except <path>]... [--counts]
-                                             Show the folders that would be proposed. Reads only.
+                                             Show the tree of groups that would be proposed. Reads only.
                                              --counts prints numbers without any names.
           embed <folder>                     Embed the documents and show each one's nearest neighbour.
-          measure <development|heldback> [--tree]
+          measure <set> [--tree]  
                                              Score the proposed groups on documents with known answers.
+                                             Sets: development, heldback, heldback2, heldback3.
           speed                              Time the embedding model on this computer.
           selftest <new folder>              Create a synthetic folder and check the scanner against it.
         """);

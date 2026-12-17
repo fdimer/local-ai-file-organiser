@@ -25,7 +25,31 @@ Written 10 December 2026 for the Claude Code session that will build this projec
   | Held back, one topic only | 1.00 | 0.60 | 0.75 | 0.40 |
 
   The held-back set was scored once, after the method was fixed. Its weakness is dividing too finely (pets and software each became two groups). It has now been seen, so a change made to improve that needs a new held-back set to prove it. All documents are short, synthetic and written by Claude; real files are still untested.
-- **Trying it on real files:** `dotnet run -c Release --project src/FileOrganiser.Harness -- suggest "<folder>"` prints the folders it would propose, the files in each, and everything left out with the reason. It reads only. `--except <path>` leaves something out; `--counts` prints numbers with no file names, folder names or words from the files. Use a copy of the files, as the safety rules say. The owner runs this outside the Claude session, because anything Claude reads leaves the computer.
+- **Stability, and two changes tried and rejected (17 December 2026).** On the owner's test folder, adding two files dissolved an unrelated group. `measure` now also reports how many groups survive adding two files, and there is a second held-back set (`heldback2`). F1 for the three collections in each set (many topics, one dominant, one topic only):
+
+  | Method | Development | Held back | Held back 2 |
+  | --- | --- | --- | --- |
+  | Current | 0.90, 0.96, 0.95 | 0.69, 0.86, 0.75 | 0.66, 0.68, 0.00 |
+  | Repeated agreement | 0.93, 1.00, 1.00 | 0.74, 0.74, 0.53 | 0.66, 0.72, 0.00 |
+  | Current, plus a check on loose groups | 0.90, 0.96, 0.95 | 0.67, 0.86, 0.53 | 0.66, 0.68, 0.00 |
+
+  - Repeated agreement (group 40 times without a random fifth of the files, keep what stays together) fixed the owner's case and won on the development set, but not on unseen documents. It was also less stable on the first held-back set. Neither change was kept; the grouping code is unchanged.
+  - The sets are small, so differences of a few hundredths mean little. All three have now been seen.
+  - The common failure is choosing a single level of detail: groups come out too fine in one place and too coarse in another (wild and caged birds were never separated). Tuning that choice has not generalised.
+- **Grouping with several levels is built (17 December 2026):** `GroupTree`, used by `suggest`. It keeps a branch of the clustering tree as a group when it belongs to the best flat division, when its files are clearly nearer to each other than to the neighbouring branch, or, above the flat groups, when its two halves are clearly related. Files can sit directly in a group that also has smaller groups inside. The flat `Grouper` remains, both as a step in this and for comparison.
+  - `measure` scores trees by *found* (how closely the best matching group agrees with each true topic, 1 is perfect) and *real* (the share of groups that match some true topic). On the third held-back set, scored once:
+
+    | Held back 3 | Flat: found, real | Several levels: found, real |
+    | --- | --- | --- |
+    | Many topics | 0.60, 0.63 | 0.62, 0.67 |
+    | One dominant | 0.66, 1.00 | 0.62, 0.67 |
+    | One topic only | 0.86, 1.00 | 0.86, 1.00 |
+
+  - So on unseen synthetic documents it is level with the flat method, not better. It was kept because the virtual tree needs levels, and because it gave sensible results on the owner's medical files.
+  - After that score, a self-test showed unrelated topics being joined under umbrella groups; the rule for related halves was added to stop it. Found on this set did not change; real became 0.70, 0.67 and 1.00. That rule has not been tested on unseen documents.
+  - The synthetic documents are one to three sentences long, so their vectors are weak evidence. Further tuning on them is unlikely to help. Better evidence: longer documents, and the user's own corrections.
+  - Known gaps: whether two extra files disturb the tree is not measured, and confirmed groups are not yet kept fixed (that needs the stored index).
+- **Trying it on real files:** `dotnet run -c Release --project src/FileOrganiser.Harness -- suggest "<folder>"` prints the tree of groups it would propose, the files in each, and everything left out with the reason. It reads only. `--except <path>` leaves something out; `--counts` prints numbers with no file names, folder names or words from the files. Use a copy of the files, as the safety rules say. The owner runs this outside the Claude session, because anything Claude reads leaves the computer.
 - **Seen with `suggest` on 19 of the development documents:** one of the two groups mixed music, physics and games, so small collections with many topics can be merged too coarsely.
 - **Next: the second half of stage 4 (learn from decisions):** fit a nearest-neighbour classifier on accepted and rejected suggestions. Files without text are not grouped yet; they are to be sorted by kind, name and date. Existing folder names are not yet used as evidence or as group names.
 - **Not yet built, needed before real use:** storing each file's vector so that later runs only process new or changed files.
@@ -34,7 +58,7 @@ Written 10 December 2026 for the Claude Code session that will build this projec
   - `onnx/model.onnx`, saved as `model.onnx`: 133,093,490 bytes, SHA-256 `828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35`
   - `vocab.txt`: 231,508 bytes, SHA-256 `07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3`
 - The solution targets .NET 10.
-- To check the build: `dotnet run --project src/FileOrganiser.Harness -- selftest testdata/<new name>`. It builds a synthetic folder, including real PDF and Word files, and runs 55 checks against it. `testdata/` is not committed.
+- To check the build: `dotnet run --project src/FileOrganiser.Harness -- selftest testdata/<new name>`. It builds a synthetic folder, including real PDF and Word files, and runs 61 checks against it. `testdata/` is not committed.
 
 ## The idea
 
@@ -78,6 +102,19 @@ These were agreed as non-negotiable, because moving files is destructive:
 - Check every dependency for telemetry and update checks, and switch them off.
 - The acceptance test is to run the finished app with the network disabled and confirm every feature works.
 - Check each model's licence before distributing it.
+
+## Change of design: a virtual tree (17 December 2026)
+
+Proposed by the owner after trying `suggest` on real files, and agreed. **Where this differs from the decisions of 10 December below, this section applies.**
+
+- **The app builds a virtual tree: an index of the files, arranged in groups. The files themselves stay where they are.** This replaces "files are moved, not tagged".
+- The user reorganises by dragging files and groups within the tree and renaming groups. These edits are the accept/reject decisions that the learning half of stage 4 uses.
+- Groups the user has confirmed stay fixed. New files are fitted around them, and changes to confirmed groups are only ever proposed.
+- The tree can have several levels, and one file can appear in more than one place. "One level per run" and re-running on a category folder are no longer needed.
+- **Applying the tree to the real folders is an optional later step.** The safety rules on approval, dry run and undo apply to it in full.
+- The app still works only on folders the user chooses, not the whole computer, and the system folder rules stay. Folders whose files depend on each other appear as one item.
+- Consequences to handle: the tree is visible only inside the app; files moved, renamed or deleted elsewhere must be found again; the index holds file names and data derived from file contents, so it is private and stays on this computer.
+- Order of work: (1) group into a tree with several levels (done), (2) the stored index and learning, with confirmed groups kept fixed when files are added, (3) the window with the tree.
 
 ## Decisions settled (10 December 2026)
 

@@ -74,7 +74,7 @@ public static class Grouper
         && node.Separation >= options.MinSeparation;
 
     /// <summary>Tries each number of groups in turn, always dividing the loosest branch next.</summary>
-    private static List<ClusterNode> BestCut(ClusterNode tree, float[][] distance, GroupingOptions options)
+    internal static List<ClusterNode> BestCut(ClusterNode tree, float[][] distance, GroupingOptions options)
     {
         var n = tree.Items.Count;
         var cut = new List<ClusterNode> { tree };

@@ -7,7 +7,7 @@ using FileOrganiser.Core.Scanning;
 namespace FileOrganiser.Harness;
 
 /// <summary>
-/// Prints the folders that would be proposed for a real folder. Reads only: it moves
+/// Prints the tree of groups that would be proposed for a real folder. Reads only: it moves
 /// nothing and writes nothing to disk.
 /// </summary>
 public static class Suggest
@@ -65,10 +65,12 @@ public static class Suggest
             Console.Error.WriteLine();
 
         var vectors = documents.Select(d => d.Vector).ToList();
-        var proposal = Grouper.Group(vectors);
-        var names = countsOnly
-            ? proposal.Groups.Select((_, g) => $"Group {g + 1}").ToList()
-            : GroupNamer.Name(proposal.Groups, documents.Select(d => d.Text).ToList(), vectors, embedder.Embed);
+        var texts = documents.Select(d => d.Text).ToList();
+        var tree = GroupTree.Build(vectors);
+
+        // Built in memory first, so that the time shown includes finding the names.
+        var lines = new List<string>();
+        Describe(tree.Groups, Enumerable.Range(0, documents.Count).ToList(), 0, "");
         timer.Stop();
 
         Console.WriteLine("Suggestions only. Nothing has been moved or changed.\n");
@@ -77,14 +79,13 @@ public static class Suggest
         Console.WriteLine($"Files: {scan.Files.Count}   With readable text: {documents.Count}   " +
                           $"Time: {timer.Elapsed.TotalSeconds:0} s");
 
-        if (proposal.Groups.Count == 0)
-            Console.WriteLine("\nNo clear groups were found, so no folders are suggested.");
-
-        for (var g = 0; g < proposal.Groups.Count; g++)
-            Section(names[g], proposal.Groups[g].Select(i => documents[i].File.RelativePath));
+        if (tree.Groups.Count == 0)
+            Console.WriteLine("\nNo clear groups were found, so none are suggested.");
+        foreach (var line in lines)
+            Console.WriteLine(line);
 
         Section("No suggestion (readable, but fits no group clearly)",
-            proposal.Ungrouped.Select(i => documents[i].File.RelativePath));
+            tree.Ungrouped.Select(i => documents[i].File.RelativePath));
 
         foreach (var group in unread.GroupBy(u => u.Status).OrderByDescending(g => g.Count()))
             Section(group.Key switch
@@ -100,6 +101,30 @@ public static class Suggest
         foreach (var group in scan.Skipped.GroupBy(s => s.Reason))
             Section($"Left out: {group.Key}", group.Select(s => s.RelativePath));
         return 0;
+
+        // Groups side by side are named against each other and the files around them, so the
+        // names say what sets each apart within its parent.
+        void Describe(IReadOnlyList<TreeGroup> groups, IReadOnlyList<int> around, int depth, string number)
+        {
+            if (groups.Count == 0) return;
+            var place = around.Select((item, at) => (item, at)).ToDictionary(p => p.item, p => p.at);
+            var names = countsOnly ? null : GroupNamer.Name(
+                groups.Select(g => (IReadOnlyList<int>)g.Items.Select(i => place[i]).ToList()).ToList(),
+                around.Select(i => texts[i]).ToList(),
+                around.Select(i => vectors[i]).ToList(),
+                embedder.Embed);
+
+            var indent = new string(' ', depth * 4);
+            for (var g = 0; g < groups.Count; g++)
+            {
+                var label = number + (g + 1);
+                if (depth == 0) lines.Add("");
+                lines.Add($"{indent}{(names is null ? $"Group {label}" : names[g])}: {groups[g].Items.Count}");
+                Describe(groups[g].Children, groups[g].Items, depth + 1, label + ".");
+                if (!countsOnly)
+                    lines.AddRange(groups[g].Loose.Select(i => $"{indent}    {documents[i].File.RelativePath}"));
+            }
+        }
 
         void Section(string title, IEnumerable<string> lines)
         {
